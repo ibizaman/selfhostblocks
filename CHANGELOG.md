@@ -32,6 +32,8 @@ Template:
   the key file and restart the corresponding `immich-bootstrap-<name>` service.
 - SHB's Immich scripts made the initial admin password, session tokens and API keys briefly
   readable by any local user.
+- Grafana and Loki now receive their data directory from systemd. This solves a race condition where
+  mounting their data directory through ZFS would give the wrong ownership.
 
 ## Other Changes
 
