@@ -140,6 +140,7 @@ stdenv.mkDerivation {
 
     # Use the nixpkgs manual's assets to match nixos-render-docs' HTML structure.
     cp ${pkgs.path}/doc/style.css out/style.css
+    cp ${./custom.css} out/custom.css
     # Keep the staged directory writable for installPhase's cross-filesystem move.
     cp -r --no-preserve=mode ${documentation-highlighter} out/highlightjs
     cp "${pkgs.roboto.src}/web/Roboto[ital,wdth,wght].ttf" out/Roboto.ttf
@@ -189,9 +190,6 @@ stdenv.mkDerivation {
             "${ghRoot}" 2>/dev/null
       done
 
-    # Support both old and new nixos-render-docs option names.
-    sidebarDepthArgs="--sidebar-depth 2"
-
     nixos-render-docs manual html \
       --manpage-urls ${manpage-urls} \
       --redirects ./redirects.json \
@@ -199,9 +197,11 @@ stdenv.mkDerivation {
       --revision ${lib.trivial.revisionWithDefault release} \
       --stylesheet style.css \
       --stylesheet highlightjs/mono-blue.css \
+      --stylesheet custom.css \
       --script ./highlightjs/highlight.pack.js \
       --script ./highlightjs/loader.js \
-      $sidebarDepthArgs \
+      --sidebar-depth 4 \
+      --no-navheader \
       manual.md \
       out/index.html
   '';
