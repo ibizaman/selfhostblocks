@@ -1,0 +1,19 @@
+nav.toc-sidebar summary::before {
+  margin-right: 0.5em;
+}
+
+@media screen and (min-width: 768px) {
+  body:has(> nav.toc-sidebar) {
+    grid-template-columns: minmax(var(--sidebar-width), 1fr) minmax(0, 55rem) minmax(0, 1fr);
+  }
+
+  body:has(> nav.toc-sidebar) nav.toc-sidebar {
+    grid-column: 1;
+    justify-self: end;
+    width: var(--sidebar-width);
+  }
+
+  body:has(> nav.toc-sidebar) main.content {
+    grid-column: 2;
+  }
+}
