@@ -119,11 +119,24 @@ let
   outputPath = "share/doc/selfhostblocks";
 
   manpage-urls = pkgs.writeText "manpage-urls.json" "{}";
+
+  nixos-render-docs-patched = pkgs.writeShellApplication {
+    name = "nixos-render-docs";
+    runtimeInputs = [ nixos-render-docs ];
+    text = ''
+      TEMP_DIR=$(mktemp -d); trap 'rm -rf "$TEMP_DIR"' EXIT
+      cp -r ${nixos-render-docs}/${pkgs.python3.sitePackages}/nixos_render_docs "$TEMP_DIR/"
+      chmod -R +w "$TEMP_DIR"
+      cat ${./sidebar-open-patch.py} >> "$TEMP_DIR/nixos_render_docs/__init__.py"
+      export PYTHONPATH="$TEMP_DIR:''${PYTHONPATH:-}"
+      nixos-render-docs "$@"
+    '';
+  };
 in
 stdenv.mkDerivation {
   name = "self-host-blocks-manual";
 
-  nativeBuildInputs = [ nixos-render-docs ];
+  nativeBuildInputs = [ nixos-render-docs-patched ];
 
   # We include the parent so we get the documentation inside the root
   # modules/ and demo/ folders.
