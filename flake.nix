@@ -277,6 +277,7 @@
           patches = shbPatches system;
           inherit patchNixpkgs;
           patchedNixpkgs = patchedNixpkgs system;
+          checkDocSnippets = pkgs.callPackage ./docs/check-snippets.nix { inherit self system; };
         };
 
         # To see the traces, run:
