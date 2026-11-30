@@ -88,6 +88,8 @@ in
           "127.0.0.1" = [ fqdn ];
         };
 
+        services.unbound.enable = true;
+
         shb.certs.cas.selfsigned.myca = {
           name = "My CA";
         };
@@ -249,6 +251,7 @@ in
       in
       ''
         server.wait_for_unit("multi-user.target")
+        server.wait_for_unit("unbound.service")
         server.wait_for_unit("dovecot")
 
         with subtest("ldap"):

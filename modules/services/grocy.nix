@@ -153,7 +153,7 @@ in
         };
       }
       {
-        systemd.services.phpfpm-grocy.serviceConfig = cfg.extraServiceConfig;
+        systemd.services.phpfpm-grocy.serviceConfig = lib.mapAttrs (_: lib.mkForce) cfg.extraServiceConfig;
       }
     ]
   );

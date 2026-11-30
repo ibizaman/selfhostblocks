@@ -894,9 +894,11 @@ in
 
       services.postgresql.settings = lib.mkIf (!(isNull cfg.postgresSettings)) cfg.postgresSettings;
 
-      systemd.services.phpfpm-nextcloud.preStart = ''
-        mkdir -p /var/log/xdebug; chown -R nextcloud: /var/log/xdebug
-      '';
+      systemd.tmpfiles.settings."10-shb-nextcloud"."/var/log/xdebug".d = {
+        mode = "0700";
+        user = "nextcloud";
+        group = "nextcloud";
+      };
       systemd.services.phpfpm-nextcloud.requires = cfg.mountPointServices ++ [
         "nextcloud-setup.service"
       ];

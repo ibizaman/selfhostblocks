@@ -431,8 +431,6 @@ in
         inherit (cfg) stateVersion;
         domains = [ cfg.domain ];
 
-        localDnsResolver = false;
-
         enableImapSsl = true;
         enableSubmissionSsl = true;
         x509 = {

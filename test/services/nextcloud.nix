@@ -971,6 +971,7 @@ let
         with subtest("create data before the upgrade"):
             server.succeed("printf 'survives upgrade' > /tmp/upgrade-marker")
             server.succeed("${curl} --upload-file /tmp/upgrade-marker ${webdavUrl}")
+            server.succeed("runuser -u nextcloud -- sh -c 'umask 077; printf test-only-trace > /var/log/xdebug/upgrade-test'")
 
         with subtest("upgrade to Nextcloud 35"):
             server.succeed("${switch}")
@@ -984,6 +985,10 @@ let
             assert "replacement-admin" not in json.loads(server.succeed("${nextcloud35Occ} user:list --output=json"))
             content = server.succeed("${curl} ${webdavUrl}")
             assert content == "survives upgrade"
+
+        with subtest("trace files survive and remain writable after upgrade"):
+            assert server.succeed("runuser -u nextcloud -- cat /var/log/xdebug/upgrade-test") == "test-only-trace"
+            server.succeed("runuser -u nextcloud -- touch /var/log/xdebug/after-upgrade-test")
       '';
   };
 
