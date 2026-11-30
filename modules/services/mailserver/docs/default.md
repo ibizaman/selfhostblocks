@@ -45,6 +45,8 @@ The following snippet assumes a few blocks have been setup already:
 - the [`shb.ssl` block](blocks-ssl.html#usage),
 - the [`shb.lldap` block](blocks-lldap.html#blocks-lldap-global-setup).
 
+Configure a recursive, caching, DNSSEC-validating resolver separately, as [required by NixOS Mailserver](https://gitlab.com/simple-nixos-mailserver/nixos-mailserver/-/blob/3b3a0ca31f0ffb01e711473b3f729f95643c36a7/mail-server/assertions.nix#L60-89). The example uses Unbound; `networking.nameservers` can instead point to suitable existing resolvers.
+
 ```nix
 let
   domain = "example.com";
@@ -54,6 +56,8 @@ in
   imports = [
     selfhostblocks.nixosModules.mailserver
   ];
+
+  services.unbound.enable = true;
 
   shb.mailserver = {
     enable = true;
