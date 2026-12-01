@@ -620,12 +620,12 @@ in
                 name: certCfg:
                 lib.optionals (certCfg.additionalEnvironment != { }) [
                   {
-                    "acme-order-renew-${certCfg.domain}".environment = certCfg.additionalEnvironment;
+                    "acme-order-renew-${name}".environment = certCfg.additionalEnvironment;
                   }
                 ]
                 ++ lib.optionals (certCfg.afterAndWants != [ ]) [
                   {
-                    "acme-order-renew-${certCfg.domain}" = {
+                    "acme-order-renew-${name}" = {
                       after = certCfg.afterAndWants;
                       wants = certCfg.afterAndWants;
                     };
