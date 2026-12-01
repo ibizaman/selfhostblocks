@@ -618,12 +618,12 @@ in
             flatten (
               mapAttrsToList (
                 name: certCfg:
-                lib.optionals (certCfg.additionalEnvironment != { } && certCfg.dnsProvider == null) [
+                lib.optionals (certCfg.additionalEnvironment != { }) [
                   {
                     "acme-order-renew-${certCfg.domain}".environment = certCfg.additionalEnvironment;
                   }
                 ]
-                ++ lib.optionals (certCfg.afterAndWants != [ ] && certCfg.dnsProvider == null) [
+                ++ lib.optionals (certCfg.afterAndWants != [ ]) [
                   {
                     "acme-order-renew-${certCfg.domain}" = {
                       after = certCfg.afterAndWants;
