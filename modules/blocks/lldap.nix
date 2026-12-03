@@ -148,7 +148,7 @@ in
       '';
       readOnly = true;
       default = {
-        path = "/var/lib/lldap";
+        path = "/var/lib/private/lldap";
       };
     };
 
