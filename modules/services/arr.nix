@@ -381,18 +381,16 @@ let
                 Backup configuration.
               '';
               default = { };
-              type = lib.types.submodule {
-                options = shb.contracts.backup.mkRequester {
-                  user = name;
-                  sourceDirectories = [
-                    cfg.${name}.dataDir
-                  ];
-                  excludePatterns = [
-                    ".db-shm"
-                    ".db-wal"
-                    ".mono"
-                  ];
-                };
+              type = shb.contracts.backup.mkRequester {
+                user = name;
+                sourceDirectories = [
+                  cfg.${name}.dataDir
+                ];
+                excludePatterns = [
+                  ".db-shm"
+                  ".db-wal"
+                  ".mono"
+                ];
               };
             };
 
@@ -401,12 +399,10 @@ let
                 Dashboard contract consumer
               '';
               default = { };
-              type = lib.types.submodule {
-                options = shb.contracts.dashboard.mkRequester {
-                  externalUrl = "${protocol}://${cfg.${name}.subdomain}.${cfg.${name}.domain}";
-                  externalUrlText = "${protocol}://\${config.shb.arr.${name}.subdomain}.\${config.shb.arr.${name}.domain}";
-                  internalUrl = "http://127.0.0.1:${toString cfg.${name}.settings.Port}";
-                };
+              type = shb.contracts.dashboard.mkRequester {
+                externalUrl = "${protocol}://${cfg.${name}.subdomain}.${cfg.${name}.domain}";
+                externalUrlText = "${protocol}://\${config.shb.arr.${name}.subdomain}.\${config.shb.arr.${name}.domain}";
+                internalUrl = "http://127.0.0.1:${toString cfg.${name}.settings.Port}";
               };
             };
           }

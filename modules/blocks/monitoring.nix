@@ -135,38 +135,32 @@ in
           Dashboard contract consumer
         '';
         default = { };
-        type = lib.types.submodule {
-          options = shb.contracts.dashboard.mkRequester {
-            externalUrl = "${scrutinyProtocol}://${cfg.scrutiny.subdomain}.${cfg.domain}";
-            externalUrlText = "${scrutinyProtocol}://\${config.shb.monitoring.scrutiny.subdomain}.\${config.shb.monitoring.domain}";
-            internalUrl = "http://127.0.0.1:${toString config.services.scrutiny.settings.web.listen.port}";
-            internalUrlText = "https://127.0.0.1.\${config.services.scrutiny.settings.web.listen.port}";
-          };
+        type = shb.contracts.dashboard.mkRequester {
+          externalUrl = "${scrutinyProtocol}://${cfg.scrutiny.subdomain}.${cfg.domain}";
+          externalUrlText = "${scrutinyProtocol}://\${config.shb.monitoring.scrutiny.subdomain}.\${config.shb.monitoring.domain}";
+          internalUrl = "http://127.0.0.1:${toString config.services.scrutiny.settings.web.listen.port}";
+          internalUrlText = "https://127.0.0.1.\${config.services.scrutiny.settings.web.listen.port}";
         };
       };
     };
 
     adminPassword = lib.mkOption {
       description = "Initial admin password.";
-      type = lib.types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          mode = "0400";
-          owner = "grafana";
-          group = "grafana";
-          restartUnits = [ "grafana.service" ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        mode = "0400";
+        owner = "grafana";
+        group = "grafana";
+        restartUnits = [ "grafana.service" ];
       };
     };
 
     secretKey = lib.mkOption {
       description = "Secret key used for signing.";
-      type = lib.types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          mode = "0400";
-          owner = "grafana";
-          group = "grafana";
-          restartUnits = [ "grafana.service" ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        mode = "0400";
+        owner = "grafana";
+        group = "grafana";
+        restartUnits = [ "grafana.service" ];
       };
     };
 
@@ -262,24 +256,20 @@ in
 
           sharedSecret = lib.mkOption {
             description = "OIDC shared secret for Grafana.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                owner = "grafana";
-                restartUnits = [
-                  "grafana.service"
-                ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              owner = "grafana";
+              restartUnits = [
+                "grafana.service"
+              ];
             };
           };
 
           sharedSecretForAuthelia = lib.mkOption {
             description = "OIDC shared secret for Authelia. Must be the same as `sharedSecret`";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                ownerText = "config.shb.authelia.autheliaUser";
-                owner = config.shb.authelia.autheliaUser;
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              ownerText = "config.shb.authelia.autheliaUser";
+              owner = config.shb.authelia.autheliaUser;
             };
           };
         };
@@ -291,13 +281,11 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = publicUrl;
-          externalUrlText = "${protocol}://\${config.shb.monitoring.subdomain}.\${config.shb.monitoring.domain}";
-          internalUrl = publicUrl;
-          internalUrlText = "${protocol}://\${config.shb.monitoring.subdomain}.\${config.shb.monitoring.domain}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = publicUrl;
+        externalUrlText = "${protocol}://\${config.shb.monitoring.subdomain}.\${config.shb.monitoring.domain}";
+        internalUrl = publicUrl;
+        internalUrlText = "${protocol}://\${config.shb.monitoring.subdomain}.\${config.shb.monitoring.domain}";
       };
     };
 

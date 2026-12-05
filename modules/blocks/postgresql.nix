@@ -166,20 +166,18 @@ in
       '';
 
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.databasebackup.mkRequester {
-          user = "postgres";
+      type = shb.contracts.databasebackup.mkRequester {
+        user = "postgres";
 
-          backupName = "postgres.sql";
+        backupName = "postgres.sql";
 
-          backupCmd = ''
-            ${postgresqlPackage}/bin/pg_dumpall --clean --if-exists | ${pkgs.gzip}/bin/gzip --rsyncable
-          '';
+        backupCmd = ''
+          ${postgresqlPackage}/bin/pg_dumpall --clean --if-exists | ${pkgs.gzip}/bin/gzip --rsyncable
+        '';
 
-          restoreCmd = ''
-            ${pkgs.gzip}/bin/gunzip | sudo -u postgres ${postgresqlPackage}/bin/psql
-          '';
-        };
+        restoreCmd = ''
+          ${pkgs.gzip}/bin/gunzip | sudo -u postgres ${postgresqlPackage}/bin/psql
+        '';
       };
     };
 

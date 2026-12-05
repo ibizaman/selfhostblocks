@@ -1,14 +1,10 @@
 { lib, shb, ... }:
-let
-  inherit (lib) mkOption;
-  inherit (lib.types) submodule;
-in
 {
   imports = [
     ../../../lib/module.nix
   ];
 
-  options.shb.contracts.dashboard = mkOption {
+  options.shb.contracts.dashboard = lib.mkOption {
     description = ''
       Contract for user-facing services that want to 
       be displayed on a dashboard.
@@ -23,8 +19,6 @@ in
       It does not communicate back to the requester.
     '';
 
-    type = submodule {
-      options = shb.contracts.dashboard.contract;
-    };
+    type = shb.contracts.dashboard.contract;
   };
 }

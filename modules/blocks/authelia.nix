@@ -85,57 +85,47 @@ in
         options = {
           jwtSecret = lib.mkOption {
             description = "JWT secret.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = cfg.autheliaUser;
-                restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
-                restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = cfg.autheliaUser;
+              restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
+              restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
             };
           };
           ldapAdminPassword = lib.mkOption {
             description = "LDAP admin user password.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = cfg.autheliaUser;
-                restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
-                restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = cfg.autheliaUser;
+              restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
+              restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
             };
           };
           sessionSecret = lib.mkOption {
             description = "Session secret.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = cfg.autheliaUser;
-                restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
-                restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = cfg.autheliaUser;
+              restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
+              restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
             };
           };
           storageEncryptionKey = lib.mkOption {
             description = "Storage encryption key. Must be >= 20 characters.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = cfg.autheliaUser;
-                restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
-                restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = cfg.autheliaUser;
+              restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
+              restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
             };
           };
           identityProvidersOIDCHMACSecret = lib.mkOption {
             description = "Identity provider OIDC HMAC secret. Must be >= 40 characters.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = cfg.autheliaUser;
-                restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
-                restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = cfg.autheliaUser;
+              restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
+              restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
             };
           };
           identityProvidersOIDCIssuerPrivateKey = lib.mkOption {
@@ -144,13 +134,11 @@ in
 
               Generate one with `nix run nixpkgs#openssl -- genrsa -out keypair.pem 2048`
             '';
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = cfg.autheliaUser;
-                restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
-                restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = cfg.autheliaUser;
+              restartUnits = [ "authelia-${cfg.subdomain}.${cfg.domain}.service" ];
+              restartUnitsText = ''[ "authelia-''${${opt.subdomain}}.''${${opt.domain}}.service" ]'';
             };
           };
         };
@@ -327,12 +315,10 @@ in
               };
               password = lib.mkOption {
                 description = "File containing the password to connect to the SMTP host.";
-                type = lib.types.submodule {
-                  options = shb.contracts.secret.mkRequester {
-                    mode = "0400";
-                    owner = cfg.autheliaUser;
-                    restartUnits = [ "authelia-${fqdn}.service" ];
-                  };
+                type = shb.contracts.secret.mkRequester {
+                  mode = "0400";
+                  owner = cfg.autheliaUser;
+                  restartUnits = [ "authelia-${fqdn}.service" ];
                 };
               };
             };
@@ -404,12 +390,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "https://${cfg.subdomain}.${cfg.domain}";
-          externalUrlText = "https://\${config.shb.authelia.subdomain}.\${config.shb.authelia.domain}";
-          internalUrl = "http://127.0.0.1:${toString listenPort}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "https://${cfg.subdomain}.${cfg.domain}";
+        externalUrlText = "https://\${config.shb.authelia.subdomain}.\${config.shb.authelia.domain}";
+        internalUrl = "http://127.0.0.1:${toString listenPort}";
       };
     };
   };

@@ -159,14 +159,12 @@ in
         Backup configuration for Navidrome data and music files.
       '';
       default = { };
-      type = submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "navidrome";
-          sourceDirectories = [
-            cfg.dataDir
-            cfg.musicDir
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "navidrome";
+        sourceDirectories = [
+          cfg.dataDir
+          cfg.musicDir
+        ];
       };
     };
 
@@ -175,12 +173,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${fqdn}";
-          externalUrlText = "https://\${config.shb.navidrome.subdomain}.\${config.shb.navidrome.domain}";
-          internalUrl = "http://127.0.0.1:${toString cfg.port}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${fqdn}";
+        externalUrlText = "https://\${config.shb.navidrome.subdomain}.\${config.shb.navidrome.domain}";
+        internalUrl = "http://127.0.0.1:${toString cfg.port}";
       };
     };
   };

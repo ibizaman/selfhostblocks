@@ -50,10 +50,8 @@ in
 
         Make sure the secret is at least 64 characters long.
       '';
-      type = types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          restartUnits = [ "pinchflat.service" ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        restartUnits = [ "pinchflat.service" ];
       };
     };
 
@@ -123,14 +121,12 @@ in
         Backup media directory `shb.mediaDir`.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "pinchflat";
-          sourceDirectories = [
-            cfg.mediaDir
-          ];
-          sourceDirectoriesText = "[ config.shb.pinchflat.mediaDir ]";
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "pinchflat";
+        sourceDirectories = [
+          cfg.mediaDir
+        ];
+        sourceDirectoriesText = "[ config.shb.pinchflat.mediaDir ]";
       };
     };
 
@@ -139,12 +135,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
-          externalUrlText = "${protocol}://\${config.shb.pinchflat.subdomain}.\${config.shb.pinchflat.domain}";
-          internalUrl = "http://127.0.0.1:${toString cfg.port}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
+        externalUrlText = "${protocol}://\${config.shb.pinchflat.subdomain}.\${config.shb.pinchflat.domain}";
+        internalUrl = "http://127.0.0.1:${toString cfg.port}";
       };
     };
   };

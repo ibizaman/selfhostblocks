@@ -6,7 +6,7 @@
 }:
 let
   inherit (lib) mapAttrs mkOption;
-  inherit (lib.types) attrsOf anything submodule;
+  inherit (lib.types) attrsOf anything;
 
   cfg = config.shb.sops;
 in
@@ -20,10 +20,10 @@ in
       description = "Secret following the [secret contract](./contracts-secret.html).";
       default = { };
       type = attrsOf (
-        submodule (
-          { name, options, ... }:
+        shb.contracts.secret.mkProvider (
+          { name, ... }:
           {
-            options = shb.contracts.secret.mkProvider {
+            options = {
               settings = mkOption {
                 description = ''
                   Settings specific to the Sops provider.
@@ -38,10 +38,13 @@ in
                 default = { };
               };
 
-              resultCfg = {
-                path = config.sops.secrets.${name}.path;
-                pathText = "/run/secrets/<name>";
+              result = {
+                path = mkOption { defaultText = "/run/secrets/\${${name}}"; };
               };
+            };
+
+            config.result = {
+              path = config.sops.secrets.${name}.path;
             };
           }
         )

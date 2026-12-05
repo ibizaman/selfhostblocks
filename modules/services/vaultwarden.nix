@@ -60,16 +60,14 @@ in
 
     databasePassword = lib.mkOption {
       description = "File containing the Vaultwarden database password.";
-      type = lib.types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          mode = "0440";
-          owner = "vaultwarden";
-          group = "postgres";
-          restartUnits = [
-            "vaultwarden.service"
-            "postgresql.service"
-          ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        mode = "0440";
+        owner = "vaultwarden";
+        group = "postgres";
+        restartUnits = [
+          "vaultwarden.service"
+          "postgresql.service"
+        ];
       };
     };
 
@@ -118,12 +116,10 @@ in
             };
             password = lib.mkOption {
               description = "File containing the password to connect to the SMTP host.";
-              type = lib.types.submodule {
-                options = shb.contracts.secret.mkRequester {
-                  mode = "0400";
-                  owner = "vaultwarden";
-                  restartUnits = [ "vaultwarden.service" ];
-                };
+              type = shb.contracts.secret.mkRequester {
+                mode = "0400";
+                owner = "vaultwarden";
+                restartUnits = [ "vaultwarden.service" ];
               };
             };
           };
@@ -156,13 +152,11 @@ in
         Backup configuration.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "vaultwarden";
-          sourceDirectories = [
-            dataFolder
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "vaultwarden";
+        sourceDirectories = [
+          dataFolder
+        ];
       };
     };
 
@@ -178,12 +172,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = publicUrl;
-          externalUrlText = "${protocol}://\${config.shb.vaultwarden.subdomain}.\${config.shb.vaultwarden.domain}";
-          internalUrl = "http://127.0.0.1:${toString cfg.port}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = publicUrl;
+        externalUrlText = "${protocol}://\${config.shb.vaultwarden.subdomain}.\${config.shb.vaultwarden.domain}";
+        internalUrl = "http://127.0.0.1:${toString cfg.port}";
       };
     };
   };

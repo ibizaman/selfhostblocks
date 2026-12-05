@@ -68,13 +68,11 @@ in
         Backup configuration.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "hledger";
-          sourceDirectories = [
-            cfg.dataDir
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "hledger";
+        sourceDirectories = [
+          cfg.dataDir
+        ];
       };
     };
 
@@ -89,13 +87,11 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
-          externalUrlText = "${protocol}://\${config.shb.hledger.subdomain}.\${config.shb.hledger.domain}";
-          internalUrl = "http://127.0.0.1:${toString config.services.hledger-web.port}";
-          internalUrlText = "http://127.0.0.1:\${config.services.hledger-web.port}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
+        externalUrlText = "${protocol}://\${config.shb.hledger.subdomain}.\${config.shb.hledger.domain}";
+        internalUrl = "http://127.0.0.1:${toString config.services.hledger-web.port}";
+        internalUrlText = "http://127.0.0.1:\${config.services.hledger-web.port}";
       };
     };
   };

@@ -40,10 +40,10 @@ in
       }
     '';
     type = attrsOf (
-      submodule (
+      shb.contracts.secret.mkProvider (
         { name, ... }:
         {
-          options = shb.contracts.secret.mkProvider {
+          options = {
             settings = mkOption {
               description = ''
                 Settings specific to the hardcoded secret module.
@@ -73,10 +73,10 @@ in
                 };
               };
             };
+          };
 
-            resultCfg = {
-              path = "/run/hardcodedsecrets/hardcodedsecret_${name}";
-            };
+          config.result = {
+            path = "/run/hardcodedsecrets/hardcodedsecret_${name}";
           };
         }
       )

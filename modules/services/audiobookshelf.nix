@@ -101,24 +101,20 @@ in
 
           sharedSecret = lib.mkOption {
             description = "OIDC shared secret for Audiobookshelf.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0440";
-                owner = "audiobookshelf";
-                group = "audiobookshelf";
-                restartUnits = [ "audiobookshelfd.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0440";
+              owner = "audiobookshelf";
+              group = "audiobookshelf";
+              restartUnits = [ "audiobookshelfd.service" ];
             };
           };
 
           sharedSecretForAuthelia = lib.mkOption {
             description = "OIDC shared secret for Authelia.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                ownerText = "config.shb.authelia.autheliaUser";
-                owner = config.shb.authelia.autheliaUser;
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              ownerText = "config.shb.authelia.autheliaUser";
+              owner = config.shb.authelia.autheliaUser;
             };
           };
         };
@@ -129,13 +125,11 @@ in
       description = ''
         Backup configuration.
       '';
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "audiobookshelf";
-          sourceDirectories = [
-            "/var/lib/audiobookshelf"
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "audiobookshelf";
+        sourceDirectories = [
+          "/var/lib/audiobookshelf"
+        ];
       };
     };
 
@@ -159,12 +153,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
-          externalUrlText = "${protocol}://\${config.shb.audiobookshelf.subdomain}.\${config.shb.audiobookshelf.domain}";
-          internalUrl = "http://127.0.0.1:${toString cfg.webPort}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
+        externalUrlText = "${protocol}://\${config.shb.audiobookshelf.subdomain}.\${config.shb.audiobookshelf.domain}";
+        internalUrl = "http://127.0.0.1:${toString cfg.webPort}";
       };
     };
   };

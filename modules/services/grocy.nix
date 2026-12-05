@@ -88,13 +88,11 @@ in
         Backup configuration.
       '';
       readOnly = true;
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "grocy";
-          sourceDirectories = [
-            cfg.dataDir
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "grocy";
+        sourceDirectories = [
+          cfg.dataDir
+        ];
       };
     };
 
@@ -118,13 +116,11 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
-          externalUrlText = "${protocol}://\${config.shb.grocy.subdomain}.\${config.shb.grocy.domain}";
-          internalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
-          internalUrlText = "${protocol}://\${config.shb.grocy.subdomain}.\${config.shb.grocy.domain}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
+        externalUrlText = "${protocol}://\${config.shb.grocy.subdomain}.\${config.shb.grocy.domain}";
+        internalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
+        internalUrlText = "${protocol}://\${config.shb.grocy.subdomain}.\${config.shb.grocy.domain}";
       };
     };
   };

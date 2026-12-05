@@ -150,13 +150,11 @@ in
 
     adminPassword = mkOption {
       description = "Secret containing the superuser (admin) password.";
-      type = submodule {
-        options = shb.contracts.secret.mkRequester {
-          mode = "0400";
-          owner = "paperless";
-          group = "paperless";
-          restartUnits = [ "paperless-server.service" ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        mode = "0400";
+        owner = "paperless";
+        group = "paperless";
+        restartUnits = [ "paperless-server.service" ];
       };
     };
 
@@ -231,15 +229,13 @@ in
         Backup configuration for paperless media files and database.
       '';
       default = { };
-      type = submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "paperless";
-          sourceDirectories = [
-            dataFolder
-          ];
-          excludePatterns = [
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "paperless";
+        sourceDirectories = [
+          dataFolder
+        ];
+        excludePatterns = [
+        ];
       };
     };
 
@@ -312,23 +308,19 @@ in
 
           sharedSecret = mkOption {
             description = "OIDC shared secret for paperless.";
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = "paperless";
-                group = "paperless";
-                restartUnits = [ "paperless-server.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = "paperless";
+              group = "paperless";
+              restartUnits = [ "paperless-server.service" ];
             };
           };
 
           sharedSecretForAuthelia = mkOption {
             description = "OIDC shared secret for Authelia. Content must be the same as `sharedSecret` option.";
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = "authelia";
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = "authelia";
             };
             default = null;
           };
@@ -350,12 +342,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
-          externalUrlText = "${protocol}://\${config.shb.paperless.subdomain}.\${config.shb.paperless.domain}";
-          internalUrl = "http://127.0.0.1:${toString cfg.port}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
+        externalUrlText = "${protocol}://\${config.shb.paperless.subdomain}.\${config.shb.paperless.domain}";
+        internalUrl = "http://127.0.0.1:${toString cfg.port}";
       };
     };
   };

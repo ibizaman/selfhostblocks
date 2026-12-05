@@ -101,25 +101,21 @@ in
 
     ldapUserPassword = lib.mkOption {
       description = "LDAP admin user secret. Must be >= 8 characters.";
-      type = lib.types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          mode = "0440";
-          owner = "lldap";
-          group = "lldap";
-          restartUnits = [ "lldap.service" ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        mode = "0440";
+        owner = "lldap";
+        group = "lldap";
+        restartUnits = [ "lldap.service" ];
       };
     };
 
     jwtSecret = lib.mkOption {
       description = "JWT secret.";
-      type = lib.types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          mode = "0440";
-          owner = "lldap";
-          group = "lldap";
-          restartUnits = [ "lldap.service" ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        mode = "0440";
+        owner = "lldap";
+        group = "lldap";
+        restartUnits = [ "lldap.service" ];
       };
     };
 
@@ -160,16 +156,14 @@ in
       description = ''
         Backup configuration.
       '';
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          # TODO: is there a workaround that avoid needing to use root?
-          # root because otherwise we cannot access the private StateDiretory
-          user = "root";
-          # /private because the systemd service uses DynamicUser=true
-          sourceDirectories = [
-            "/var/lib/private/lldap"
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        # TODO: is there a workaround that avoid needing to use root?
+        # root because otherwise we cannot access the private StateDiretory
+        user = "root";
+        # /private because the systemd service uses DynamicUser=true
+        sourceDirectories = [
+          "/var/lib/private/lldap"
+        ];
       };
     };
 
@@ -203,13 +197,11 @@ in
 
               password = mkOption {
                 description = "Password.";
-                type = lib.types.submodule {
-                  options = shb.contracts.secret.mkRequester {
-                    mode = "0440";
-                    owner = "lldap";
-                    group = "lldap";
-                    restartUnits = [ "lldap.service" ];
-                  };
+                type = shb.contracts.secret.mkRequester {
+                  mode = "0440";
+                  owner = "lldap";
+                  group = "lldap";
+                  restartUnits = [ "lldap.service" ];
                 };
               };
 
@@ -340,12 +332,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
-          externalUrlText = "${protocol}://\${config.shb.lldap.subdomain}.\${config.shb.lldap.domain}";
-          internalUrl = "http://127.0.0.1:${toString cfg.webUIListenPort}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
+        externalUrlText = "${protocol}://\${config.shb.lldap.subdomain}.\${config.shb.lldap.domain}";
+        internalUrl = "http://127.0.0.1:${toString cfg.webUIListenPort}";
       };
     };
   };

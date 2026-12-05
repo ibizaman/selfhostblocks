@@ -124,23 +124,25 @@ in
     description = "Sanoid prodiver for file backup contract";
     default = { };
     type = lib.types.attrsOf (
-      lib.types.submodule (
+      shb.contracts.backup.mkProvider (
         { name, ... }:
         {
-          options = shb.contracts.backup.mkProvider {
-            resultCfg = {
-              restoreScript = restoreScriptName name;
-              restoreScriptText = restoreScriptName "<name>";
-
-              backupService = "${backupScriptBase}.service";
-              backupServiceText = "${backupScriptBase}.service";
-            };
-
+          options = {
             settings = lib.mkOption {
               description = "Options passed to the `services.sanoid.datasets.<name>` option.";
               default = { };
               type = lib.types.attrsOf lib.types.anything;
             };
+
+            result = {
+              restoreScript = lib.mkOption { defaultText = restoreScriptName "<name>"; };
+              backupService = lib.mkOption { defaultText = "${backupScriptBase}.service"; };
+            };
+          };
+
+          config.result = {
+            restoreScript = restoreScriptName name;
+            backupService = "${backupScriptBase}.service";
           };
         }
       )

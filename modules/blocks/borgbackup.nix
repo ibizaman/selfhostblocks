@@ -52,14 +52,12 @@ let
 
       passphrase = lib.mkOption {
         description = "Encryption key for the backup repository.";
-        type = lib.types.submodule {
-          options = shb.contracts.secret.mkRequester {
-            mode = "0400";
-            owner = config.request.user;
-            ownerText = "[shb.borgbackup.${prefix}.<name>.request.user](#blocks-borgbackup-options-shb.borgbackup.${prefix}._name_.request.user)";
-            restartUnits = [ "${(fullName name config.settings.repository)}.service" ];
-            restartUnitsText = "[ [shb.borgbackup.${prefix}.<name>.settings.repository](#blocks-borgbackup-options-shb.borgbackup.${prefix}._name_.settings.repository) ]";
-          };
+        type = shb.contracts.secret.mkRequester {
+          mode = "0400";
+          owner = config.request.user;
+          ownerText = "[shb.borgbackup.${prefix}.<name>.request.user](#blocks-borgbackup-options-shb.borgbackup.${prefix}._name_.request.user)";
+          restartUnits = [ "${(fullName name config.settings.repository)}.service" ];
+          restartUnitsText = "[ [shb.borgbackup.${prefix}.<name>.settings.repository](#blocks-borgbackup-options-shb.borgbackup.${prefix}._name_.settings.repository) ]";
         };
       };
 
@@ -170,10 +168,10 @@ in
       description = "Files to backup following the [backup contract](./shb.contracts-backup.html).";
       default = { };
       type = attrsOf (
-        submodule (
+        shb.contracts.backup.mkProvider (
           { name, config, ... }:
           {
-            options = shb.contracts.backup.mkProvider {
+            options = {
               settings = mkOption {
                 description = ''
                   Settings specific to the BorgBackup provider.
@@ -186,14 +184,16 @@ in
                   };
                 };
               };
-
-              resultCfg = {
-                restoreScript = fullName name config.settings.repository;
-                restoreScriptText = "${fullName "<name>" { path = "path/to/repository"; }}";
-
-                backupService = "${fullName name config.settings.repository}.service";
-                backupServiceText = "${fullName "<name>" { path = "path/to/repository"; }}.service";
+              result = {
+                restoreScript = mkOption { defaultText = "${fullName "<name>" { path = "path/to/repository"; }}"; };
+                backupService = mkOption {
+                  defaultText = "${fullName "<name>" { path = "path/to/repository"; }}.service";
+                };
               };
+            };
+            config.result = {
+              restoreScript = fullName name config.settings.repository;
+              backupService = "${fullName name config.settings.repository}.service";
             };
           }
         )
@@ -204,10 +204,10 @@ in
       description = "Databases to backup following the [database backup contract](./shb.contracts-databasebackup.html).";
       default = { };
       type = attrsOf (
-        submodule (
+        shb.contracts.databasebackup.mkProvider (
           { name, config, ... }:
           {
-            options = shb.contracts.databasebackup.mkProvider {
+            options = {
               settings = mkOption {
                 description = ''
                   Settings specific to the BorgBackup provider.
@@ -221,13 +221,16 @@ in
                 };
               };
 
-              resultCfg = {
-                restoreScript = fullName name config.settings.repository;
-                restoreScriptText = "${fullName "<name>" { path = "path/to/repository"; }}";
-
-                backupService = "${fullName name config.settings.repository}.service";
-                backupServiceText = "${fullName "<name>" { path = "path/to/repository"; }}.service";
+              result = {
+                restoreScript = mkOption { defaultText = "${fullName "<name>" { path = "path/to/repository"; }}"; };
+                backupService = mkOption {
+                  defaultText = "${fullName "<name>" { path = "path/to/repository"; }}.service";
+                };
               };
+            };
+            config.result = {
+              restoreScript = fullName name config.settings.repository;
+              backupService = "${fullName name config.settings.repository}.service";
             };
           }
         )

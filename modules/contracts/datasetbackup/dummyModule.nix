@@ -1,14 +1,10 @@
 { lib, shb, ... }:
-let
-  inherit (lib) mkOption;
-  inherit (lib.types) submodule;
-in
 {
   imports = [
     ../../../lib/module.nix
   ];
 
-  options.shb.contracts.datasetbackup = mkOption {
+  options.shb.contracts.datasetbackup = lib.mkOption {
     description = ''
       Contract for backing up ZFS datasets.
 
@@ -23,8 +19,6 @@ in
       through the `result` options.
     '';
 
-    type = submodule {
-      options = shb.contracts.datasetbackup.contract;
-    };
+    type = shb.contracts.datasetbackup.contract;
   };
 }

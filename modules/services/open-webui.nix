@@ -124,22 +124,18 @@ in
 
           sharedSecret = lib.mkOption {
             description = "OIDC shared secret for Open-WebUI.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                owner = "open-webui";
-                restartUnits = [ "open-webui.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              owner = "open-webui";
+              restartUnits = [ "open-webui.service" ];
             };
           };
 
           sharedSecretForAuthelia = lib.mkOption {
             description = "OIDC shared secret for Authelia. Must be the same as `sharedSecret`";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                ownerText = "config.shb.authelia.autheliaUser";
-                owner = config.shb.authelia.autheliaUser;
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              ownerText = "config.shb.authelia.autheliaUser";
+              owner = config.shb.authelia.autheliaUser;
             };
           };
         };
@@ -151,15 +147,13 @@ in
         Backup state directory.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          # Restic does not follow the compatibility symlink created for DynamicUser state.
-          # See https://github.com/ibizaman/selfhostblocks/issues/721.
-          user = "root";
-          sourceDirectories = [
-            "/var/lib/private/open-webui"
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        # Restic does not follow the compatibility symlink created for DynamicUser state.
+        # See https://github.com/ibizaman/selfhostblocks/issues/721.
+        user = "root";
+        sourceDirectories = [
+          "/var/lib/private/open-webui"
+        ];
       };
     };
 
@@ -168,12 +162,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
-          externalUrlText = "${protocol}://\${config.shb.open-webui.subdomain}.\${config.shb.open-webui.domain}";
-          internalUrl = "http://127.0.0.1:${toString cfg.port}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
+        externalUrlText = "${protocol}://\${config.shb.open-webui.subdomain}.\${config.shb.open-webui.domain}";
+        internalUrl = "http://127.0.0.1:${toString cfg.port}";
       };
     };
   };
