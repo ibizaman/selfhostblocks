@@ -47,13 +47,11 @@ in
       description = "Admin user password.";
       default = null;
       type = lib.types.nullOr (
-        lib.types.submodule {
-          options = shb.contracts.secret.mkRequester {
-            mode = "0400";
-            owner = config.services.postfix.user;
-            ownerText = "services.postfix.user";
-            restartUnits = [ "dovecot.service" ];
-          };
+        shb.contracts.secret.mkRequester {
+          mode = "0400";
+          owner = config.services.postfix.user;
+          ownerText = "services.postfix.user";
+          restartUnits = [ "dovecot.service" ];
         }
       );
     };
@@ -124,12 +122,10 @@ in
 
                         The password could be an "app password" like for [Fastmail](https://www.fastmail.help/hc/en-us/articles/360058752854-App-passwords)
                       '';
-                      type = lib.types.submodule {
-                        options = shb.contracts.secret.mkRequester {
-                          mode = "0400";
-                          owner = config.mailserver.storage.owner;
-                          restartUnits = [ "mbsync.service" ];
-                        };
+                      type = shb.contracts.secret.mkRequester {
+                        mode = "0400";
+                        owner = config.mailserver.storage.owner;
+                        restartUnits = [ "mbsync.service" ];
                       };
                     };
 
@@ -236,13 +232,11 @@ in
 
                 The password could be an "app password" like for [Fastmail](https://www.fastmail.help/hc/en-us/articles/360058752854-App-passwords)
               '';
-              type = lib.types.submodule {
-                options = shb.contracts.secret.mkRequester {
-                  mode = "0400";
-                  owner = config.services.postfix.user;
-                  ownerText = "services.postfix.user";
-                  restartUnits = [ "postfix.service" ];
-                };
+              type = shb.contracts.secret.mkRequester {
+                mode = "0400";
+                owner = config.services.postfix.user;
+                ownerText = "services.postfix.user";
+                restartUnits = [ "postfix.service" ];
               };
             };
           };
@@ -304,12 +298,10 @@ in
 
             adminPassword = lib.mkOption {
               description = "LDAP server admin password.";
-              type = lib.types.submodule {
-                options = shb.contracts.secret.mkRequester {
-                  mode = "0400";
-                  owner = "nextcloud";
-                  restartUnits = [ "dovecot.service" ];
-                };
+              type = shb.contracts.secret.mkRequester {
+                mode = "0400";
+                owner = "nextcloud";
+                restartUnits = [ "dovecot.service" ];
               };
             };
 
@@ -348,20 +340,18 @@ in
         Backup emails, index and Sieve scripts.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = config.mailserver.storage.owner;
-          sourceDirectories = builtins.filter (x: x != null) [
+      type = shb.contracts.backup.mkRequester {
+        user = config.mailserver.storage.owner;
+        sourceDirectories = builtins.filter (x: x != null) [
+          config.mailserver.indexDir
+          config.mailserver.storage.path
+        ];
+        sourceDirectoriesText = ''
+          [
             config.mailserver.indexDir
             config.mailserver.storage.path
-          ];
-          sourceDirectoriesText = ''
-            [
-              config.mailserver.indexDir
-              config.mailserver.storage.path
-            ]
-          '';
-        };
+          ]
+        '';
       };
     };
 
@@ -370,19 +360,17 @@ in
         Backup dkim directory.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = config.services.rspamd.user;
-          userText = "services.rspamd.user";
-          sourceDirectories = builtins.filter (x: x != null) [
+      type = shb.contracts.backup.mkRequester {
+        user = config.services.rspamd.user;
+        userText = "services.rspamd.user";
+        sourceDirectories = builtins.filter (x: x != null) [
+          config.mailserver.dkim.keyDirectory
+        ];
+        sourceDirectoriesText = ''
+          [
             config.mailserver.dkim.keyDirectory
-          ];
-          sourceDirectoriesText = ''
-            [
-              config.mailserver.dkim.keyDirectory
-            ]
-          '';
-        };
+          ]
+        '';
       };
     };
 
@@ -414,11 +402,9 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "https://${cfg.subdomain}.${cfg.domain}";
-          externalUrlText = "https://\${config.shb.mailserver.subdomain}.\${config.shb.mailserver.domain}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "https://${cfg.subdomain}.${cfg.domain}";
+        externalUrlText = "https://\${config.shb.mailserver.subdomain}.\${config.shb.mailserver.domain}";
       };
     };
   };

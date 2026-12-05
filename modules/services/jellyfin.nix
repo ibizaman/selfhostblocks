@@ -75,13 +75,11 @@ in
             };
             password = lib.mkOption {
               description = "Password of the default admin user.";
-              type = types.submodule {
-                options = shb.contracts.secret.mkRequester {
-                  mode = "0440";
-                  owner = "jellyfin";
-                  group = "jellyfin";
-                  restartUnits = [ "jellyfin.service" ];
-                };
+              type = shb.contracts.secret.mkRequester {
+                mode = "0440";
+                owner = "jellyfin";
+                group = "jellyfin";
+                restartUnits = [ "jellyfin.service" ];
               };
             };
           };
@@ -163,13 +161,11 @@ in
 
           adminPassword = lib.mkOption {
             description = "LDAP admin password.";
-            type = types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0440";
-                owner = "jellyfin";
-                group = "jellyfin";
-                restartUnits = [ "jellyfin.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0440";
+              owner = "jellyfin";
+              group = "jellyfin";
+              restartUnits = [ "jellyfin.service" ];
             };
           };
         };
@@ -223,24 +219,20 @@ in
 
           sharedSecret = lib.mkOption {
             description = "OIDC shared secret for Jellyfin.";
-            type = types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0440";
-                owner = "jellyfin";
-                group = "jellyfin";
-                restartUnits = [ "jellyfin.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0440";
+              owner = "jellyfin";
+              group = "jellyfin";
+              restartUnits = [ "jellyfin.service" ];
             };
           };
 
           sharedSecretForAuthelia = lib.mkOption {
             description = "OIDC shared secret for Authelia.";
-            type = types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                ownerText = "config.shb.authelia.autheliaUser";
-                owner = config.shb.authelia.autheliaUser;
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              ownerText = "config.shb.authelia.autheliaUser";
+              owner = config.shb.authelia.autheliaUser;
             };
           };
         };
@@ -252,18 +244,16 @@ in
         Backup configuration.
       '';
       default = { };
-      type = types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "jellyfin";
-          sourceDirectories = [
-            config.services.jellyfin.dataDir
-          ];
-          sourceDirectoriesText = ''
-            [
-              "services.jellyfin.dataDir"
-            ]
-          '';
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "jellyfin";
+        sourceDirectories = [
+          config.services.jellyfin.dataDir
+        ];
+        sourceDirectoriesText = ''
+          [
+            "services.jellyfin.dataDir"
+          ]
+        '';
       };
     };
 
@@ -272,12 +262,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${fqdn}";
-          externalUrlText = "${protocol}://\${config.shb.jellyfin.subdomain}.\${config.shb.jellyfin.domain}";
-          internalUrl = "http://127.0.0.1:${toString cfg.port}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${fqdn}";
+        externalUrlText = "${protocol}://\${config.shb.jellyfin.subdomain}.\${config.shb.jellyfin.domain}";
+        internalUrl = "http://127.0.0.1:${toString cfg.port}";
       };
     };
   };

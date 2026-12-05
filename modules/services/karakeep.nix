@@ -105,27 +105,23 @@ in
 
           sharedSecret = lib.mkOption {
             description = "OIDC shared secret for Karakeep.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                owner = "karakeep";
-                # These services are the ones relying on the environment file containing the secrets.
-                restartUnits = [
-                  "karakeep-init.service"
-                  "karakeep-workers.service"
-                  "karakeep-workers.service"
-                ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              owner = "karakeep";
+              # These services are the ones relying on the environment file containing the secrets.
+              restartUnits = [
+                "karakeep-init.service"
+                "karakeep-workers.service"
+                "karakeep-workers.service"
+              ];
             };
           };
 
           sharedSecretForAuthelia = lib.mkOption {
             description = "OIDC shared secret for Authelia. Must be the same as `sharedSecret`";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                ownerText = "config.shb.authelia.autheliaUser";
-                owner = config.shb.authelia.autheliaUser;
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              ownerText = "config.shb.authelia.autheliaUser";
+              owner = config.shb.authelia.autheliaUser;
             };
           };
         };
@@ -137,43 +133,37 @@ in
         Backup state directory.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "karakeep";
-          sourceDirectories = [
-            "/var/lib/karakeep"
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "karakeep";
+        sourceDirectories = [
+          "/var/lib/karakeep"
+        ];
       };
     };
 
     nextauthSecret = lib.mkOption {
       description = "NextAuth secret.";
-      type = lib.types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          owner = "karakeep";
-          # These services are the ones relying on the environment file containing the secrets.
-          restartUnits = [
-            "karakeep-init.service"
-            "karakeep-workers.service"
-            "karakeep-workers.service"
-          ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        owner = "karakeep";
+        # These services are the ones relying on the environment file containing the secrets.
+        restartUnits = [
+          "karakeep-init.service"
+          "karakeep-workers.service"
+          "karakeep-workers.service"
+        ];
       };
     };
 
     meilisearchMasterKey = lib.mkOption {
       description = "Master key used to secure communication with Meilisearch.";
-      type = lib.types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          owner = "karakeep";
-          # These services are the ones relying on the environment file containing the secrets.
-          restartUnits = [
-            "karakeep-init.service"
-            "karakeep-workers.service"
-            "karakeep-workers.service"
-          ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        owner = "karakeep";
+        # These services are the ones relying on the environment file containing the secrets.
+        restartUnits = [
+          "karakeep-init.service"
+          "karakeep-workers.service"
+          "karakeep-workers.service"
+        ];
       };
     };
 
@@ -182,12 +172,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
-          externalUrlText = "${protocol}://\${config.shb.karakeep.subdomain}.\${config.shb.karakeep.domain}";
-          internalUrl = "http://127.0.0.1:${toString cfg.port}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
+        externalUrlText = "${protocol}://\${config.shb.karakeep.subdomain}.\${config.shb.karakeep.domain}";
+        internalUrl = "http://127.0.0.1:${toString cfg.port}";
       };
     };
   };

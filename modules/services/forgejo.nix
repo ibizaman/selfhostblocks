@@ -136,13 +136,11 @@ in
 
           adminPassword = mkOption {
             description = "LDAP admin password.";
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0440";
-                owner = "forgejo";
-                group = "forgejo";
-                restartUnits = [ "forgejo.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0440";
+              owner = "forgejo";
+              group = "forgejo";
+              restartUnits = [ "forgejo.service" ];
             };
           };
 
@@ -209,23 +207,19 @@ in
 
           sharedSecret = mkOption {
             description = "OIDC shared secret for Forgejo.";
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0440";
-                owner = "forgejo";
-                group = "forgejo";
-                restartUnits = [ "forgejo.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0440";
+              owner = "forgejo";
+              group = "forgejo";
+              restartUnits = [ "forgejo.service" ];
             };
           };
 
           sharedSecretForAuthelia = mkOption {
             description = "OIDC shared secret for Authelia.";
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = "authelia";
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = "authelia";
             };
           };
         };
@@ -254,13 +248,11 @@ in
 
           password = mkOption {
             description = "Forgejo admin user password.";
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0440";
-                owner = "forgejo";
-                group = "forgejo";
-                restartUnits = [ "forgejo.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0440";
+              owner = "forgejo";
+              group = "forgejo";
+              restartUnits = [ "forgejo.service" ];
             };
           };
         };
@@ -269,13 +261,11 @@ in
 
     databasePassword = mkOption {
       description = "File containing the Forgejo database password.";
-      type = submodule {
-        options = shb.contracts.secret.mkRequester {
-          mode = "0440";
-          owner = "forgejo";
-          group = "forgejo";
-          restartUnits = [ "forgejo.service" ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        mode = "0440";
+        owner = "forgejo";
+        group = "forgejo";
+        restartUnits = [ "forgejo.service" ];
       };
     };
 
@@ -312,16 +302,10 @@ in
           Required when `localActionRunner` is enabled. This is the token paired with `runner.uuid`,
           not the legacy registration token. The file must contain only the token.
         '';
-        type = submodule {
-          options = shb.contracts.secret.mkRequester {
-            mode = "0400";
-            owner = "root";
-            restartUnits = [ "forgejo-runner-local.service" ];
-          };
-          # The generic secret contract has a placeholder path; this token must be supplied.
-          config.result.path = lib.mkDefault (
-            throw "Set shb.forgejo.runner.token.result from a secret provider, or set its path explicitly."
-          );
+        type = shb.contracts.secret.mkRequester {
+          mode = "0400";
+          owner = "root";
+          restartUnits = [ "forgejo-runner-local.service" ];
         };
       };
     };
@@ -361,16 +345,14 @@ in
         Backup configuration.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = options.services.forgejo.user.value;
-          sourceDirectories = [
-            config.services.forgejo.dump.backupDir
-          ]
-          ++ optionals (cfg.repositoryRoot != null) [
-            cfg.repositoryRoot
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = options.services.forgejo.user.value;
+        sourceDirectories = [
+          config.services.forgejo.dump.backupDir
+        ]
+        ++ optionals (cfg.repositoryRoot != null) [
+          cfg.repositoryRoot
+        ];
       };
     };
 
@@ -421,13 +403,11 @@ in
           };
           password = mkOption {
             description = "File containing the password to connect to the SMTP host.";
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0440";
-                owner = "forgejo";
-                group = "forgejo";
-                restartUnits = [ "forgejo.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0440";
+              owner = "forgejo";
+              group = "forgejo";
+              restartUnits = [ "forgejo.service" ];
             };
           };
         };
@@ -445,13 +425,11 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
-          externalUrlText = "${protocol}://\${config.shb.forgejo.subdomain}.\${config.shb.forgejo.domain}";
-          internalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
-          internalUrlText = "${protocol}://\${config.shb.forgejo.subdomain}.\${config.shb.forgejo.domain}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
+        externalUrlText = "${protocol}://\${config.shb.forgejo.subdomain}.\${config.shb.forgejo.domain}";
+        internalUrl = "${protocol}://${cfg.subdomain}.${cfg.domain}";
+        internalUrlText = "${protocol}://\${config.shb.forgejo.subdomain}.\${config.shb.forgejo.domain}";
       };
     };
   };
@@ -586,6 +564,10 @@ in
         {
           assertion = cfg.ldap.enable == true;
           message = "'shb.forgejo.ldap.enable' must be set to true and ldap configured when 'shb.forgejo.sso.enable' is true. Otherwise you will never be able to register new accounts.";
+        }
+        {
+          assertion = cfg.localActionRunner -> cfg.runner.token != null;
+          message = "Set 'shb.forgejo.runner.token.result' from a secret provider, or set its path explicitly in 'shb.forgejo.runner.token.result.path'.";
         }
       ];
 

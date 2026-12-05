@@ -5,7 +5,7 @@
 }:
 let
   inherit (lib) mkOption optionalAttrs;
-  inherit (lib.types) anything;
+  inherit (lib.types) anything submodule;
 
   mkContractFunctions =
     {
@@ -13,34 +13,41 @@ let
       mkResult,
     }:
     {
-      mkRequester = requestCfg: {
-        request = mkRequest requestCfg;
+      mkRequester =
+        requestCfg:
+        submodule {
+          options = {
+            request = mkRequest requestCfg;
 
-        result = mkResult { };
-      };
+            result = mkResult { };
+          };
+        };
 
       mkProvider =
-        {
-          resultCfg,
-          settings ? { },
-        }:
-        {
+        providerCfg:
+        (submodule {
+          imports = [
+            providerCfg
+          ];
+          options = {
+            request = mkRequest { };
+
+            result = mkResult { };
+          };
+        });
+
+      contract = submodule {
+        options = {
           request = mkRequest { };
 
-          result = mkResult resultCfg;
-        }
-        // optionalAttrs (settings != { }) { inherit settings; };
+          result = mkResult { };
 
-      contract = {
-        request = mkRequest { };
-
-        result = mkResult { };
-
-        settings = mkOption {
-          description = ''
-            Optional attribute set with options specific to the provider.
-          '';
-          type = anything;
+          settings = mkOption {
+            description = ''
+              Optional attribute set with options specific to the provider.
+            '';
+            type = anything;
+          };
         };
       };
     };

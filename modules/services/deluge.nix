@@ -210,25 +210,21 @@ in
 
     localclientPassword = lib.mkOption {
       description = "Password for mandatory localclient user.";
-      type = lib.types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          owner = "deluge";
-          restartUnits = [ "deluged.service" ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        owner = "deluge";
+        restartUnits = [ "deluged.service" ];
       };
     };
 
     prometheusScraperPassword = lib.mkOption {
       description = "Password for prometheus scraper. Setting this option will activate the prometheus deluge exporter.";
       type = lib.types.nullOr (
-        lib.types.submodule {
-          options = shb.contracts.secret.mkRequester {
-            owner = "deluge";
-            restartUnits = [
-              "deluged.service"
-              "prometheus.service"
-            ];
-          };
+        shb.contracts.secret.mkRequester {
+          owner = "deluge";
+          restartUnits = [
+            "deluged.service"
+            "prometheus.service"
+          ];
         }
       );
       default = null;
@@ -279,13 +275,11 @@ in
         Backup configuration.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "deluge";
-          sourceDirectories = [
-            cfg.dataDir
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "deluge";
+        sourceDirectories = [
+          cfg.dataDir
+        ];
       };
     };
 
@@ -309,12 +303,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${fqdn}";
-          externalUrlText = "${protocol}://\${config.shb.deluge.subdomain}.\${config.shb.deluge.domain}";
-          internalUrl = "http://127.0.0.1:${toString cfg.webPort}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${fqdn}";
+        externalUrlText = "${protocol}://\${config.shb.deluge.subdomain}.\${config.shb.deluge.domain}";
+        internalUrl = "http://127.0.0.1:${toString cfg.webPort}";
       };
     };
   };

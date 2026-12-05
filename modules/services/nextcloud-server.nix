@@ -145,12 +145,10 @@ in
 
     adminPass = lib.mkOption {
       description = "Password for the Nextcloud administrator created when no users exist. Must satisfy Nextcloud's password policy. Changing this secret after account creation does not reset the account's password.";
-      type = lib.types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          mode = "0400";
-          owner = "nextcloud";
-          restartUnits = [ "phpfpm-nextcloud.service" ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        mode = "0400";
+        owner = "nextcloud";
+        restartUnits = [ "phpfpm-nextcloud.service" ];
       };
     };
 
@@ -462,12 +460,10 @@ in
 
                   adminPassword = lib.mkOption {
                     description = "LDAP server admin password.";
-                    type = lib.types.submodule {
-                      options = shb.contracts.secret.mkRequester {
-                        mode = "0400";
-                        owner = "nextcloud";
-                        restartUnits = [ "phpfpm-nextcloud.service" ];
-                      };
+                    type = shb.contracts.secret.mkRequester {
+                      mode = "0400";
+                      owner = "nextcloud";
+                      restartUnits = [ "phpfpm-nextcloud.service" ];
                     };
                   };
 
@@ -545,22 +541,18 @@ in
 
                 secret = lib.mkOption {
                   description = "OIDC shared secret.";
-                  type = lib.types.submodule {
-                    options = shb.contracts.secret.mkRequester {
-                      mode = "0400";
-                      owner = "nextcloud";
-                      restartUnits = [ "phpfpm-nextcloud.service" ];
-                    };
+                  type = shb.contracts.secret.mkRequester {
+                    mode = "0400";
+                    owner = "nextcloud";
+                    restartUnits = [ "phpfpm-nextcloud.service" ];
                   };
                 };
 
                 secretForAuthelia = lib.mkOption {
                   description = "OIDC shared secret. Content must be the same as `secretFile` option.";
-                  type = lib.types.submodule {
-                    options = shb.contracts.secret.mkRequester {
-                      mode = "0400";
-                      owner = "authelia";
-                    };
+                  type = shb.contracts.secret.mkRequester {
+                    mode = "0400";
+                    owner = "authelia";
                   };
                 };
 
@@ -668,14 +660,12 @@ in
         Backup configuration.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "nextcloud";
-          sourceDirectories = [
-            cfg.dataDir
-          ];
-          excludePatterns = [ ".rnd" ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "nextcloud";
+        sourceDirectories = [
+          cfg.dataDir
+        ];
+        excludePatterns = [ ".rnd" ];
       };
     };
 
@@ -741,13 +731,11 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${fqdn}";
-          externalUrlText = "${protocol}://\${config.shb.nextcloud.subdomain}.\${config.shb.nextcloud.domain}";
-          internalUrl = "${protocol}://${fqdn}";
-          internalUrlText = "${protocol}://\${config.shb.nextcloud.subdomain}.\${config.shb.nextcloud.domain}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${fqdn}";
+        externalUrlText = "${protocol}://\${config.shb.nextcloud.subdomain}.\${config.shb.nextcloud.domain}";
+        internalUrl = "${protocol}://${fqdn}";
+        internalUrlText = "${protocol}://\${config.shb.nextcloud.subdomain}.\${config.shb.nextcloud.domain}";
       };
     };
   };

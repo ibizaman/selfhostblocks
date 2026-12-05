@@ -184,9 +184,7 @@ in
   mkResult =
     {
       restoreScript ? "restore",
-      restoreScriptText ? null,
       backupService ? "backup.service",
-      backupServiceText ? null,
     }:
     mkOption {
       description = ''
@@ -194,33 +192,16 @@ in
 
         Options set by the provider module that indicates the name of the backup and restore scripts.
       '';
-      default = {
-        inherit restoreScript backupService;
-      };
-
-      defaultText =
-        optionalString
-          (anyNotNull [
-            restoreScriptText
-            backupServiceText
-          ])
-          (literalMD ''
-            {
-              restoreScript = ${if restoreScriptText != null then restoreScriptText else restoreScript};
-              backupService = ${if backupServiceText != null then backupServiceText else backupService};
-            }
-          '');
-
-      type = submodule {
-        options = {
-          restoreScript =
-            mkOption {
+      type = submodule (
+        { options, ... }: {
+          options = {
+            restoreScript = mkOption {
               description = ''
                 Name of script that can restore the database.
                 One can then list snapshots with:
 
                 ```bash
-                $ ${if restoreScriptText != null then restoreScriptText else restoreScript} snapshots
+                $ ''${${options.restoreScript}} snapshots
                 <snapshot 1> <metadata>
                 <snapshot 2> <metadata>
                 ```
@@ -228,35 +209,29 @@ in
                 And restore the database with:
 
                 ```bash
-                $ ${if restoreScriptText != null then restoreScriptText else restoreScript} restore <snapshot 1>
+                $ ''${${options.restoreScript}} restore <snapshot 1>
                 ```
               '';
               type = str;
               default = restoreScript;
-            }
-            // optionalAttrs (restoreScriptText != null) {
-              defaultText = literalMD restoreScriptText;
             };
 
-          backupService =
-            mkOption {
+            backupService = mkOption {
               description = ''
                 Name of service backing up the database.
 
                 This script can be ran manually to backup the database:
 
                 ```bash
-                $ systemctl start ${if backupServiceText != null then backupServiceText else backupService}
+                $ systemctl start ''${${options.backupService}}
                 ```
               '';
               type = str;
               default = backupService;
-            }
-            // optionalAttrs (backupServiceText != null) {
-              defaultText = literalMD backupServiceText;
             };
-        };
-      };
+          };
+        }
+      );
     };
 
   passthru.mkRestoreScript =

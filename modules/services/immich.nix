@@ -221,12 +221,10 @@ in
               Subsequent changes in the UI will override this value.
               Also, changing this value will not update the actual password.
             '';
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = "immich";
-                restartUnits = [ "immich-server.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = "immich";
+              restartUnits = [ "immich-server.service" ];
             };
           };
         };
@@ -278,13 +276,13 @@ in
         File containing Immich's JWT secret key for sessions.
         This is required for secure session management.
       '';
-      type = nullOr (submodule {
-        options = shb.contracts.secret.mkRequester {
+      type = nullOr (
+        shb.contracts.secret.mkRequester {
           mode = "0400";
           owner = "immich";
           restartUnits = [ "immich-server.service" ];
-        };
-      });
+        }
+      );
       default = null;
     };
 
@@ -364,13 +362,11 @@ in
             description = ''
               This option implements the contract for secrets for the backup api key.
             '';
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = "immich";
-                group = "immich";
-                restartUnits = [ "immich-server.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = "immich";
+              group = "immich";
+              restartUnits = [ "immich-server.service" ];
             };
           };
           permissions = mkOption {
@@ -398,206 +394,204 @@ in
         Backup configuration for Immich media files and database.
       '';
       default = { };
-      type = submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "immich";
-          sourceDirectories = [
-            cfg.mediaLocation
-          ];
-          beforeBackup = optionals (cfg.backupApiKey != null) [
-            ''
-              set -euo pipefail
+      type = shb.contracts.backup.mkRequester {
+        user = "immich";
+        sourceDirectories = [
+          cfg.mediaLocation
+        ];
+        beforeBackup = optionals (cfg.backupApiKey != null) [
+          ''
+            set -euo pipefail
 
-              export PATH="${
-                pkgs.lib.makeBinPath [
-                  pkgs.coreutils
-                  pkgs.curl
-                  pkgs.jq
-                ]
-              }:$PATH"
+            export PATH="${
+              pkgs.lib.makeBinPath [
+                pkgs.coreutils
+                pkgs.curl
+                pkgs.jq
+              ]
+            }:$PATH"
 
-              if ! [ -f "${cfg.backupApiKey.contract.result.path}" ]; then
-                echo "No backup api key found. ${
-                  if (cfg.backupApiKey != null) then
-                    "File ${cfg.backupApiKey.contract.result.path} is missing or with wrong permissions."
-                  else
-                    "Run systemd service immich-bootstrap-backup-api-key.service."
-                }"
-                exit 1
-              fi
-              apiKey="$(cat "${cfg.backupApiKey.contract.result.path}")"
-              endpoint="127.0.0.1:${toString cfg.port}/api"
+            if ! [ -f "${cfg.backupApiKey.contract.result.path}" ]; then
+              echo "No backup api key found. ${
+                if (cfg.backupApiKey != null) then
+                  "File ${cfg.backupApiKey.contract.result.path} is missing or with wrong permissions."
+                else
+                  "Run systemd service immich-bootstrap-backup-api-key.service."
+              }"
+              exit 1
+            fi
+            apiKey="$(cat "${cfg.backupApiKey.contract.result.path}")"
+            endpoint="127.0.0.1:${toString cfg.port}/api"
 
-              response_before="$( \
-                curl --silent --fail-with-body -X GET "$endpoint/admin/database-backups" \
-                   -H "Content-Type: application/json" \
-                   -H "x-api-key: $apiKey" \
-              )"
-
-              if ! echo "$response_before" | jq -e '.backups | type == "array"' >/dev/null; then
-                  echo "Could not parse response as json: $response_before"
-                  exit 1
-              fi
-
-              nbackups=$(echo "$response_before" | jq '.backups | length')
-              echo "Found $nbackups pre-existing backups"
-
-              echo "Triggering backup job"
-              if ! curl --silent --fail-with-body -X POST "$endpoint/jobs" \
-                   -H "Content-Type: application/json" \
-                   -H "x-api-key: $apiKey" \
-                   --data "{\"name\":\"backup-database\"}"; then
-                echo "Failed to trigger the backup job"
-                exit 1
-              fi
-
-              interval=2
-
-              while true; do
-                  echo "Fetching backups"
-                  response_after="$( \
-                    curl --silent --fail-with-body -X GET "$endpoint/admin/database-backups" \
-                       -H "Content-Type: application/json" \
-                       -H "x-api-key: $apiKey" \
-                  )"
-
-                  if ! echo "$response_after" | jq -e '.backups | type == "array"' >/dev/null; then
-                    echo "Warning: received invalid JSON while polling for backups"
-                    sleep "$interval"
-                    continue
-                  fi
-
-                  # Select items in after that do not exist in before, i.e. new backups
-                  new_backups=$( \
-                      jq -n \
-                        --argjson after  "$response_after" \
-                        --argjson before "$response_before" \
-                        '([$after.backups[].filename] // []) - ([$before.backups[].filename] // [])'
-                  )
-
-                  new_backups_count=$(echo "$new_backups" | jq 'length')
-
-                  if (( new_backups_count == 1 )); then
-                      new_entry=$(echo "$new_backups" | jq -r 'first')
-                      echo "New backup:\"$new_entry\""
-                      break
-                  elif (( new_backups_count > 1)); then
-                      echo "New backups:\"$new_backups\""
-                      echo "Unexpected number of new backups. We expected to find 1 but there are $new_backups_count new backups. Aborting because we don't know which backup to choose. This can happen if two backups run simultaneously. To fix this you can just restart this backup."
-                      exit 1
-                  fi
-
-                  sleep "$interval"
-              done
-
-              echo -n "$new_entry" > ${cfg.mediaLocation}/backups/.latest
-            ''
-          ];
-          afterBackup = optionals (cfg.backupApiKey != null) [
-            ''
-              export PATH="${
-                pkgs.lib.makeBinPath [
-                  pkgs.curl
-                ]
-              }:$PATH"
-
-              if ! [ -f "${cfg.backupApiKey.contract.result.path}" ]; then
-                echo "No backup api key found. ${
-                  if (cfg.backupApiKey != null) then
-                    "File ${cfg.backupApiKey.contract.result.path} is missing or with wrong permissions."
-                  else
-                    "Run systemd service immich-bootstrap-backup-api-key.service."
-                }"
-                exit 1
-              fi
-              apiKey="$(cat "${cfg.backupApiKey.contract.result.path}")"
-              endpoint="127.0.0.1:${toString cfg.port}/api"
-
-              if ! [ -f "${cfg.mediaLocation}/backups/.latest" ]; then
-                exit 0
-              fi
-
-              filename="$(cat "${cfg.mediaLocation}/backups/.latest")"
-              endpoint="127.0.0.1:${toString cfg.port}/api"
-              curl --silent --fail-with-body -X DELETE $endpoint/admin/database-backups \
+            response_before="$( \
+              curl --silent --fail-with-body -X GET "$endpoint/admin/database-backups" \
                  -H "Content-Type: application/json" \
                  -H "x-api-key: $apiKey" \
-                 --data "{\"backups\":[\"$filename\"]}"
-            ''
-          ];
-          beforeRestore = [ ];
-          afterRestore = optionals (cfg.backupApiKey != null) [
-            ''
-              export PATH="${
-                pkgs.lib.makeBinPath [
-                  pkgs.curl
-                  pkgs.coreutils
-                  pkgs.jq
-                ]
-              }:$PATH"
+            )"
 
-              if ! [ -f "${cfg.backupApiKey.contract.result.path}" ]; then
-                echo "No backup api key found. ${
-                  if (cfg.backupApiKey != null) then
-                    "File ${cfg.backupApiKey.contract.result.path} is missing or with wrong permissions."
-                  else
-                    "Run systemd service immich-bootstrap-backup-api-key.service."
-                }"
+            if ! echo "$response_before" | jq -e '.backups | type == "array"' >/dev/null; then
+                echo "Could not parse response as json: $response_before"
                 exit 1
-              fi
-              apiKey="$(cat "${cfg.backupApiKey.contract.result.path}")"
-              filename="$(cat "${cfg.mediaLocation}/backups/.latest")"
-              endpoint="127.0.0.1:${toString cfg.port}/api"
+            fi
 
-              cookieJar="$(mktemp)"
-              trap 'rm -f "$cookieJar"' EXIT
+            nbackups=$(echo "$response_before" | jq '.backups | length')
+            echo "Found $nbackups pre-existing backups"
 
-              if ! curl --silent --fail-with-body -X POST $endpoint/admin/maintenance \
+            echo "Triggering backup job"
+            if ! curl --silent --fail-with-body -X POST "$endpoint/jobs" \
+                 -H "Content-Type: application/json" \
+                 -H "x-api-key: $apiKey" \
+                 --data "{\"name\":\"backup-database\"}"; then
+              echo "Failed to trigger the backup job"
+              exit 1
+            fi
+
+            interval=2
+
+            while true; do
+                echo "Fetching backups"
+                response_after="$( \
+                  curl --silent --fail-with-body -X GET "$endpoint/admin/database-backups" \
                      -H "Content-Type: application/json" \
                      -H "x-api-key: $apiKey" \
-                     -c "$cookieJar" \
-                     --data "{\"action\":\"restore_database\",\"restoreBackupFilename\":\"$filename\"}" \
-                     ; then
-                   echo "Could not start restore process, aborting."
-                   exit 1
-              fi
+                )"
 
-              interval=2
-              success=true
-
-              while true; do
-                  if response="$( \
-                    curl --silent --fail-with-body -X GET "$endpoint/admin/maintenance/status" \
-                       -H "Content-Type: application/json" \
-                       -H "x-api-key: $apiKey" \
-                  )"; then
-                      if echo "$response" | jq -e '.task == "error"' >/dev/null; then
-                          echo "Database restore failed." >&2
-                          success=false
-                          break
-                      fi
-
-                      if echo "$response" | jq -e '.active == false and .action == "end"' >/dev/null; then
-                          echo "Database restore completed successfully."
-                          break
-                      fi
-                  fi
-
+                if ! echo "$response_after" | jq -e '.backups | type == "array"' >/dev/null; then
+                  echo "Warning: received invalid JSON while polling for backups"
                   sleep "$interval"
-              done
+                  continue
+                fi
 
-              curl --silent --fail-with-body -X DELETE $endpoint/admin/database-backups \
-                 -H "Content-Type: application/json" \
-                 -H "x-api-key: $apiKey" \
-                 --data "{\"backups\":[\"$filename\"]}"
+                # Select items in after that do not exist in before, i.e. new backups
+                new_backups=$( \
+                    jq -n \
+                      --argjson after  "$response_after" \
+                      --argjson before "$response_before" \
+                      '([$after.backups[].filename] // []) - ([$before.backups[].filename] // [])'
+                )
 
-              if [ $success = false ]; then
-                echo "Something went wrong during the restore"
-                exit 1
-              fi
-            ''
-          ];
-        };
+                new_backups_count=$(echo "$new_backups" | jq 'length')
+
+                if (( new_backups_count == 1 )); then
+                    new_entry=$(echo "$new_backups" | jq -r 'first')
+                    echo "New backup:\"$new_entry\""
+                    break
+                elif (( new_backups_count > 1)); then
+                    echo "New backups:\"$new_backups\""
+                    echo "Unexpected number of new backups. We expected to find 1 but there are $new_backups_count new backups. Aborting because we don't know which backup to choose. This can happen if two backups run simultaneously. To fix this you can just restart this backup."
+                    exit 1
+                fi
+
+                sleep "$interval"
+            done
+
+            echo -n "$new_entry" > ${cfg.mediaLocation}/backups/.latest
+          ''
+        ];
+        afterBackup = optionals (cfg.backupApiKey != null) [
+          ''
+            export PATH="${
+              pkgs.lib.makeBinPath [
+                pkgs.curl
+              ]
+            }:$PATH"
+
+            if ! [ -f "${cfg.backupApiKey.contract.result.path}" ]; then
+              echo "No backup api key found. ${
+                if (cfg.backupApiKey != null) then
+                  "File ${cfg.backupApiKey.contract.result.path} is missing or with wrong permissions."
+                else
+                  "Run systemd service immich-bootstrap-backup-api-key.service."
+              }"
+              exit 1
+            fi
+            apiKey="$(cat "${cfg.backupApiKey.contract.result.path}")"
+            endpoint="127.0.0.1:${toString cfg.port}/api"
+
+            if ! [ -f "${cfg.mediaLocation}/backups/.latest" ]; then
+              exit 0
+            fi
+
+            filename="$(cat "${cfg.mediaLocation}/backups/.latest")"
+            endpoint="127.0.0.1:${toString cfg.port}/api"
+            curl --silent --fail-with-body -X DELETE $endpoint/admin/database-backups \
+               -H "Content-Type: application/json" \
+               -H "x-api-key: $apiKey" \
+               --data "{\"backups\":[\"$filename\"]}"
+          ''
+        ];
+        beforeRestore = [ ];
+        afterRestore = optionals (cfg.backupApiKey != null) [
+          ''
+            export PATH="${
+              pkgs.lib.makeBinPath [
+                pkgs.curl
+                pkgs.coreutils
+                pkgs.jq
+              ]
+            }:$PATH"
+
+            if ! [ -f "${cfg.backupApiKey.contract.result.path}" ]; then
+              echo "No backup api key found. ${
+                if (cfg.backupApiKey != null) then
+                  "File ${cfg.backupApiKey.contract.result.path} is missing or with wrong permissions."
+                else
+                  "Run systemd service immich-bootstrap-backup-api-key.service."
+              }"
+              exit 1
+            fi
+            apiKey="$(cat "${cfg.backupApiKey.contract.result.path}")"
+            filename="$(cat "${cfg.mediaLocation}/backups/.latest")"
+            endpoint="127.0.0.1:${toString cfg.port}/api"
+
+            cookieJar="$(mktemp)"
+            trap 'rm -f "$cookieJar"' EXIT
+
+            if ! curl --silent --fail-with-body -X POST $endpoint/admin/maintenance \
+                   -H "Content-Type: application/json" \
+                   -H "x-api-key: $apiKey" \
+                   -c "$cookieJar" \
+                   --data "{\"action\":\"restore_database\",\"restoreBackupFilename\":\"$filename\"}" \
+                   ; then
+                 echo "Could not start restore process, aborting."
+                 exit 1
+            fi
+
+            interval=2
+            success=true
+
+            while true; do
+                if response="$( \
+                  curl --silent --fail-with-body -X GET "$endpoint/admin/maintenance/status" \
+                     -H "Content-Type: application/json" \
+                     -H "x-api-key: $apiKey" \
+                )"; then
+                    if echo "$response" | jq -e '.task == "error"' >/dev/null; then
+                        echo "Database restore failed." >&2
+                        success=false
+                        break
+                    fi
+
+                    if echo "$response" | jq -e '.active == false and .action == "end"' >/dev/null; then
+                        echo "Database restore completed successfully."
+                        break
+                    fi
+                fi
+
+                sleep "$interval"
+            done
+
+            curl --silent --fail-with-body -X DELETE $endpoint/admin/database-backups \
+               -H "Content-Type: application/json" \
+               -H "x-api-key: $apiKey" \
+               --data "{\"backups\":[\"$filename\"]}"
+
+            if [ $success = false ]; then
+              echo "Something went wrong during the restore"
+              exit 1
+            fi
+          ''
+        ];
       };
     };
 
@@ -715,23 +709,19 @@ in
 
           sharedSecret = mkOption {
             description = "OIDC shared secret for Immich.";
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = "immich";
-                group = "immich";
-                restartUnits = [ "immich-server.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = "immich";
+              group = "immich";
+              restartUnits = [ "immich-server.service" ];
             };
           };
 
           sharedSecretForAuthelia = mkOption {
             description = "OIDC shared secret for Authelia. Content must be the same as `sharedSecret` option.";
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = "authelia";
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = "authelia";
             };
             default = null;
           };
@@ -807,12 +797,10 @@ in
 
           password = mkOption {
             description = "File containing the password to connect to the SMTP host.";
-            type = submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = "immich";
-                restartUnits = [ "immich-server.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = "immich";
+              restartUnits = [ "immich-server.service" ];
             };
           };
 
@@ -843,12 +831,10 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = "${protocol}://${fqdn}";
-          externalUrlText = "${protocol}://\${config.shb.immich.subdomain}.\${config.shb.immich.domain}";
-          internalUrl = "http://127.0.0.1:${toString cfg.port}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = "${protocol}://${fqdn}";
+        externalUrlText = "${protocol}://\${config.shb.immich.subdomain}.\${config.shb.immich.domain}";
+        internalUrl = "http://127.0.0.1:${toString cfg.port}";
       };
     };
   };

@@ -113,11 +113,7 @@ in
                               - The `icon` option comes from applying `toLower` on the attr name.
                               - The `siteMonitor` option is set only if `internalUrl` is set.
                           '';
-                          type = types.submodule {
-                            options = shb.contracts.dashboard.mkProvider {
-                              resultCfg = { };
-                            };
-                          };
+                          type = shb.contracts.dashboard.mkProvider { };
                         };
                         apiKey = lib.mkOption {
                           description = ''
@@ -127,11 +123,9 @@ in
                           '';
                           default = null;
                           type = types.nullOr (
-                            lib.types.submodule {
-                              options = shb.contracts.secret.mkRequester {
-                                owner = "root";
-                                restartUnits = [ "homepage-dashboard.service" ];
-                              };
+                            shb.contracts.secret.mkRequester {
+                              owner = "root";
+                              restartUnits = [ "homepage-dashboard.service" ];
                             }
                           );
                         };

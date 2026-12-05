@@ -221,14 +221,12 @@ in
         Backup configuration.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = "hass";
-          # No need for backup hooks as we use an hourly automation job in home assistant directly with a cron job.
-          sourceDirectories = [
-            "/var/lib/hass/backups"
-          ];
-        };
+      type = shb.contracts.backup.mkRequester {
+        user = "hass";
+        # No need for backup hooks as we use an hourly automation job in home assistant directly with a cron job.
+        sourceDirectories = [
+          "/var/lib/hass/backups"
+        ];
       };
     };
 
@@ -237,13 +235,11 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = publicUrl;
-          externalUrlText = "${protocol}://\${config.shb.home-assistant.subdomain}.\${config.shb.home-assistant.domain}";
-          internalUrl = "http://127.0.0.1:${toString config.services.home-assistant.config.http.server_port}";
-          internalUrlText = "http://127.0.0.1:\${config.services.home-assistant.config.http.server_port}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = publicUrl;
+        externalUrlText = "${protocol}://\${config.shb.home-assistant.subdomain}.\${config.shb.home-assistant.domain}";
+        internalUrl = "http://127.0.0.1:${toString config.services.home-assistant.config.http.server_port}";
+        internalUrlText = "http://127.0.0.1:\${config.services.home-assistant.config.http.server_port}";
       };
     };
   };

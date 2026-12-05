@@ -71,47 +71,41 @@ in
         Backup configuration.
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.backup.mkRequester {
-          user = config.services.firefly-iii.user;
-          userText = "services.firefly-iii.user";
-          sourceDirectories = [
+      type = shb.contracts.backup.mkRequester {
+        user = config.services.firefly-iii.user;
+        userText = "services.firefly-iii.user";
+        sourceDirectories = [
+          config.services.firefly-iii.dataDir
+        ];
+        sourceDirectoriesText = ''
+          [
             config.services.firefly-iii.dataDir
-          ];
-          sourceDirectoriesText = ''
-            [
-              config.services.firefly-iii.dataDir
-            ]
-          '';
-        };
+          ]
+        '';
       };
     };
 
     appKey = lib.mkOption {
       description = "Encryption key used for sessions. Must be 32 characters long exactly.";
-      type = lib.types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          mode = "0400";
-          owner = config.services.firefly-iii.user;
-          ownerText = "services.firefly-iii.user";
-          restartUnits = [ "firefly-iii-setup.service" ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        mode = "0400";
+        owner = config.services.firefly-iii.user;
+        ownerText = "services.firefly-iii.user";
+        restartUnits = [ "firefly-iii-setup.service" ];
       };
     };
 
     dbPassword = lib.mkOption {
       description = "DB password.";
-      type = lib.types.submodule {
-        options = shb.contracts.secret.mkRequester {
-          mode = "0440";
-          owner = config.services.firefly-iii.user;
-          ownerText = "services.firefly-iii.user";
-          group = "postgres";
-          restartUnits = [
-            "postgresql.service"
-            "firefly-iii-setup.service"
-          ];
-        };
+      type = shb.contracts.secret.mkRequester {
+        mode = "0440";
+        owner = config.services.firefly-iii.user;
+        ownerText = "services.firefly-iii.user";
+        group = "postgres";
+        restartUnits = [
+          "postgresql.service"
+          "firefly-iii-setup.service"
+        ];
       };
     };
 
@@ -186,22 +180,18 @@ in
 
           secret = lib.mkOption {
             description = "OIDC shared secret.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = "firefly-iii";
-                restartUnits = [ "firefly-iii-setup.service" ];
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = "firefly-iii";
+              restartUnits = [ "firefly-iii-setup.service" ];
             };
           };
 
           secretForAuthelia = lib.mkOption {
             description = "OIDC shared secret. Content must be the same as `secretFile` option.";
-            type = lib.types.submodule {
-              options = shb.contracts.secret.mkRequester {
-                mode = "0400";
-                owner = "authelia";
-              };
+            type = shb.contracts.secret.mkRequester {
+              mode = "0400";
+              owner = "authelia";
             };
           };
         };
@@ -238,13 +228,11 @@ in
             };
             password = lib.mkOption {
               description = "File containing the password to connect to the SMTP host.";
-              type = lib.types.submodule {
-                options = shb.contracts.secret.mkRequester {
-                  mode = "0400";
-                  owner = config.services.firefly-iii.user;
-                  ownerText = "services.firefly-iii.user";
-                  restartUnits = [ "firefly-iii-setup.service" ];
-                };
+              type = shb.contracts.secret.mkRequester {
+                mode = "0400";
+                owner = config.services.firefly-iii.user;
+                ownerText = "services.firefly-iii.user";
+                restartUnits = [ "firefly-iii-setup.service" ];
               };
             };
           };
@@ -281,13 +269,11 @@ in
 
           firefly-iii-accessToken = lib.mkOption {
             type = lib.types.nullOr (
-              lib.types.submodule {
-                options = shb.contracts.secret.mkRequester {
-                  mode = "0400";
-                  owner = config.services.firefly-iii-data-importer.user;
-                  ownerText = "services.firefly-iii-data-importer.user";
-                  restartUnits = [ "firefly-iii-data-importer-setup.service" ];
-                };
+              shb.contracts.secret.mkRequester {
+                mode = "0400";
+                owner = config.services.firefly-iii-data-importer.user;
+                ownerText = "services.firefly-iii-data-importer.user";
+                restartUnits = [ "firefly-iii-data-importer-setup.service" ];
               }
             );
             description = ''
@@ -304,14 +290,12 @@ in
         Dashboard contract consumer
       '';
       default = { };
-      type = lib.types.submodule {
-        options = shb.contracts.dashboard.mkRequester {
-          externalUrl = publicUrl;
-          externalUrlText = "${protocol}://\${config.shb.firefly-iii.subdomain}.\${config.shb.firefly-iii.domain}";
-          # This works thanks to the Personal Access Token.
-          internalUrl = publicUrl;
-          internalUrlText = "${protocol}://\${config.shb.firefly-iii.subdomain}.\${config.shb.firefly-iii.domain}";
-        };
+      type = shb.contracts.dashboard.mkRequester {
+        externalUrl = publicUrl;
+        externalUrlText = "${protocol}://\${config.shb.firefly-iii.subdomain}.\${config.shb.firefly-iii.domain}";
+        # This works thanks to the Personal Access Token.
+        internalUrl = publicUrl;
+        internalUrlText = "${protocol}://\${config.shb.firefly-iii.subdomain}.\${config.shb.firefly-iii.domain}";
       };
     };
   };
