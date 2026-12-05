@@ -2,9 +2,10 @@
   pkgs,
   lib,
   shb,
+  ...
 }:
 let
-  inherit (lib) mkOption optionalAttrs;
+  inherit (lib) mkOption;
   inherit (lib.types) anything submodule;
 
   mkContractFunctions =
@@ -56,17 +57,16 @@ let
     module:
     let
       importedModule = pkgs.callPackage module {
-        shb = shb // {
-          inherit contracts;
-        };
+        inherit shb;
       };
     in
     (mkContractFunctions {
       inherit (importedModule) mkRequest mkResult;
     })
     // (importedModule.passthru or { });
-
-  contracts = {
+in
+{
+  config._module.args.contracts = {
     databasebackup = importContract ./databasebackup.nix;
     datasetbackup = importContract ./datasetbackup.nix;
     dashboard = importContract ./dashboard.nix;
@@ -81,5 +81,4 @@ let
       backup = pkgs.callPackage ./backup/test.nix { inherit shb; };
     };
   };
-in
-contracts
+}
