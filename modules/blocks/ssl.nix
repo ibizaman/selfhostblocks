@@ -600,12 +600,12 @@ in
                   name:
                   lib.optionals (certCfg.additionalEnvironment != { } && certCfg.dnsProvider == null) [
                     {
-                      "acme-${name}".environment = certCfg.additionalEnvironment;
+                      "acme-order-renew-${name}".environment = certCfg.additionalEnvironment;
                     }
                   ]
                   ++ lib.optionals (certCfg.afterAndWants != [ ] && certCfg.dnsProvider == null) [
                     {
-                      "acme-${name}" = {
+                      "acme-order-renew-${name}" = {
                         after = certCfg.afterAndWants;
                         wants = certCfg.afterAndWants;
                       };
@@ -620,12 +620,12 @@ in
                 name: certCfg:
                 lib.optionals (certCfg.additionalEnvironment != { } && certCfg.dnsProvider == null) [
                   {
-                    "acme-${certCfg.domain}".environment = certCfg.additionalEnvironment;
+                    "acme-order-renew-${certCfg.domain}".environment = certCfg.additionalEnvironment;
                   }
                 ]
                 ++ lib.optionals (certCfg.afterAndWants != [ ] && certCfg.dnsProvider == null) [
                   {
-                    "acme-${certCfg.domain}" = {
+                    "acme-order-renew-${certCfg.domain}" = {
                       after = certCfg.afterAndWants;
                       wants = certCfg.afterAndWants;
                     };
