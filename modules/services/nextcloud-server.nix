@@ -1179,23 +1179,8 @@ in
 
         services.nextcloud.extraApps.oidc_login = nextcloudApps.oidc_login;
 
-        systemd.services.nextcloud-setup-pre = {
-          wantedBy = [ "multi-user.target" ];
-          before = [ "nextcloud-setup.service" ];
-          serviceConfig.Type = "oneshot";
-          serviceConfig.User = "nextcloud";
-          script = ''
-            mkdir -p ${cfg.dataDir}/config
-            cat <<EOF > "${cfg.dataDir}/config/secretFile"
-            {
-              "oidc_login_client_secret": "$(cat ${cfg.apps.sso.secret.result.path})"
-            }
-            EOF
-          '';
-        };
-
         services.nextcloud = {
-          secretFile = "${cfg.dataDir}/config/secretFile";
+          secrets.oidc_login_client_secret = cfg.apps.sso.secret.result.path;
 
           # See all options at https://github.com/pulsejet/nextcloud-oidc-login
           # Other important url/links are:
