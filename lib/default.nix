@@ -510,8 +510,13 @@ let
       };
 
   };
+
+  full = shb // {
+    contracts = import ../modules/contracts { inherit lib; };
+    test = pkgs.callPackage ../test/common.nix { } // {
+      contracts = pkgs.callPackage ../modules/contracts/tests.nix { shb = full; };
+    };
+    homepage = pkgs.callPackage ./homepage.nix { inherit shb; };
+  };
 in
-shb
-// {
-  homepage = pkgs.callPackage ./homepage.nix { inherit shb; };
-}
+full

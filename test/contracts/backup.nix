@@ -1,6 +1,6 @@
 { shb, ... }:
 {
-  restic_root = shb.contracts.test.backup {
+  restic_root = shb.test.contracts.backup {
     name = "restic_root";
     username = "root";
     providerRoot = [
@@ -35,7 +35,7 @@
       };
   };
 
-  restic_nonroot = shb.contracts.test.backup {
+  restic_nonroot = shb.test.contracts.backup {
     name = "restic_nonroot";
     username = "me";
     providerRoot = [
@@ -70,7 +70,7 @@
       };
   };
 
-  borgbackup_root = shb.contracts.test.backup {
+  borgbackup_root = shb.test.contracts.backup {
     name = "borgbackup_root";
     username = "root";
     providerRoot = [
@@ -113,7 +113,7 @@
       };
   };
 
-  borgbackup_nonroot = shb.contracts.test.backup {
+  borgbackup_nonroot = shb.test.contracts.backup {
     name = "borgbackup_nonroot";
     username = "me";
     providerRoot = [

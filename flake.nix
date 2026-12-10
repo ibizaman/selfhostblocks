@@ -274,10 +274,6 @@
         };
 
         lib = (pkgs.callPackage ./lib { }) // {
-          test = pkgs.callPackage ./test/common.nix { };
-          contracts = pkgs.callPackage ./modules/contracts {
-            shb = self.lib.${system};
-          };
           patches = shbPatches system;
           inherit patchNixpkgs;
           patchedNixpkgs = patchedNixpkgs system;

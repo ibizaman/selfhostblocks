@@ -1,6 +1,6 @@
 { shb, pkgs, ... }:
 {
-  sanoid = shb.contracts.test.datasetbackup {
+  sanoid = shb.test.contracts.datasetbackup {
     name = "sanoid";
     providerRoot = [
       "shb"
