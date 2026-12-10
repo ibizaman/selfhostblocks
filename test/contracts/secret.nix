@@ -1,6 +1,6 @@
 { shb, ... }:
 {
-  hardcoded_root_root = shb.contracts.test.secret {
+  hardcoded_root_root = shb.test.contracts.secret {
     name = "hardcoded";
     modules = [ ../../modules/blocks/hardcodedsecret.nix ];
     configRoot = [
@@ -12,7 +12,7 @@
     };
   };
 
-  hardcoded_user_group = shb.contracts.test.secret {
+  hardcoded_user_group = shb.test.contracts.secret {
     name = "hardcoded";
     modules = [ ../../modules/blocks/hardcodedsecret.nix ];
     configRoot = [

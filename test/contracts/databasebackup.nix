@@ -1,6 +1,6 @@
 { shb, lib, ... }:
 rec {
-  restic_postgres = shb.contracts.test.databasebackup {
+  restic_postgres = shb.test.contracts.databasebackup {
     name = "restic_postgres";
     requesterRoot = [
       "shb"
@@ -47,7 +47,7 @@ rec {
       };
   };
 
-  borgbackup_postgres = shb.contracts.test.databasebackup {
+  borgbackup_postgres = shb.test.contracts.databasebackup {
     name = "borgbackup_postgres";
     requesterRoot = [
       "shb"

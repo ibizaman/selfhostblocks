@@ -1,8 +1,4 @@
-{
-  pkgs,
-  lib,
-  shb,
-}:
+{ lib }:
 let
   inherit (lib) mkOption;
   inherit (lib.types) anything submodule;
@@ -75,15 +71,11 @@ let
     datasetbackup = importContract ./datasetbackup.nix;
     dashboard = importContract ./dashboard.nix;
     backup = importContract ./backup.nix;
-    mount = pkgs.callPackage ./mount.nix { };
+    # TODO: old style contract, move to new style
+    mount = import ./mount.nix { inherit lib; };
     secret = importContract ./secret.nix;
-    ssl = pkgs.callPackage ./ssl.nix { };
-    test = {
-      secret = pkgs.callPackage ./secret/test.nix { inherit shb; };
-      databasebackup = pkgs.callPackage ./databasebackup/test.nix { inherit shb; };
-      datasetbackup = pkgs.callPackage ./datasetbackup/test.nix { inherit shb; };
-      backup = pkgs.callPackage ./backup/test.nix { inherit shb; };
-    };
+    # TODO: old style contract, move to new style
+    ssl = import ./ssl.nix { inherit lib; };
   };
 in
 contracts
