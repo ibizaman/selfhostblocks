@@ -24,8 +24,6 @@ in
         enforcing how to backup files.
       '';
 
-      default = { };
-
       type = submodule {
         options = {
           dataset =
@@ -57,7 +55,6 @@ in
 
         Options set by the provider module that indicates the name of the backup and restore scripts.
       '';
-      default = { };
 
       type = submodule {
         options = {

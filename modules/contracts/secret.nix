@@ -1,14 +1,11 @@
-{ lib, shb, ... }:
+{ lib, ... }:
 let
   inherit (lib)
-    concatStringsSep
     literalMD
     mkOption
     optionalAttrs
-    optionalString
     ;
   inherit (lib.types) listOf submodule str;
-  inherit (shb) anyNotNull;
 in
 {
   mkRequest =
@@ -29,37 +26,6 @@ in
         Options set by the requester module
         enforcing some properties the secret should have.
       '';
-
-      default = {
-        inherit
-          mode
-          owner
-          group
-          restartUnits
-          ;
-      };
-
-      defaultText =
-        optionalString
-          (anyNotNull [
-            modeText
-            ownerText
-            groupText
-            restartUnitsText
-          ])
-          (literalMD ''
-            {
-              mode = ${if modeText != null then modeText else mode};
-              owner = ${if ownerText != null then ownerText else owner};
-              group = ${if groupText != null then groupText else group};
-              restartUnits = ${
-                if restartUnitsText != null then
-                  restartUnitsText
-                else
-                  "[ " + concatStringsSep " " restartUnits + " ]"
-              };
-            }
-          '');
 
       type = submodule {
         options = {
@@ -128,9 +94,7 @@ in
 
           Options set by the provider module that indicates where the secret can be found.
         '';
-        default = {
-          inherit path;
-        };
+
         type = submodule {
           options = {
             path =

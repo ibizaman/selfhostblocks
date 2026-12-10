@@ -1,16 +1,13 @@
 {
   lib,
-  shb,
   pkgs,
   ...
 }:
 let
   inherit (lib)
-    concatStringsSep
     literalMD
     mkOption
     optionalAttrs
-    optionalString
     ;
   inherit (lib.types)
     listOf
@@ -18,7 +15,6 @@ let
     submodule
     str
     ;
-  inherit (shb) anyNotNull;
 in
 {
   mkRequest =
@@ -45,62 +41,6 @@ in
         Options set by the requester module
         enforcing how to backup files.
       '';
-
-      default = {
-        inherit user sourceDirectories excludePatterns;
-        inherit beforeBackup afterBackup;
-        inherit beforeRestore afterRestore;
-      };
-
-      defaultText =
-        optionalString
-          (anyNotNull [
-            userText
-            sourceDirectoriesText
-            excludePatternsText
-            beforeBackupText
-            afterBackupText
-            beforeRestoreText
-            afterRestoreText
-          ])
-          (literalMD ''
-            {
-              user = ${if userText != null then userText else user};
-              sourceDirectories = ${
-                if sourceDirectoriesText != null then
-                  sourceDirectoriesText
-                else
-                  "[ " + concatStringsSep " " sourceDirectories + " ]"
-              };
-              excludePatterns = ${
-                if excludePatternsText != null then
-                  excludePatternsText
-                else
-                  "[ " + concatStringsSep " " excludePatterns + " ]"
-              };
-              hooks.beforeBackup = ${
-                if beforeBackupText != null then
-                  beforeBackupText
-                else
-                  "[ " + concatStringsSep " " beforeBackup + " ]"
-              };
-              hooks.afterBackup = ${
-                if afterBackupText != null then afterBackupText else "[ " + concatStringsSep " " afterBackup + " ]"
-              };
-              hooks.beforeRestore = ${
-                if beforeRestoreText != null then
-                  beforeRestoreText
-                else
-                  "[ " + concatStringsSep " " beforeRestore + " ]"
-              };
-              hooks.afterRestore = ${
-                if afterRestoreText != null then
-                  afterRestoreText
-                else
-                  "[ " + concatStringsSep " " afterRestore + " ]"
-              };
-            };
-          '');
 
       type = submodule {
         options = {
@@ -162,20 +102,20 @@ in
             mkOption {
               description = "Hooks to run before a restore.";
               type = listOf str;
-              default = beforeBackup;
+              default = beforeRestore;
             }
-            // optionalAttrs (beforeBackupText != null) {
-              defaultText = literalMD beforeBackupText;
+            // optionalAttrs (beforeRestoreText != null) {
+              defaultText = literalMD beforeRestoreText;
             };
 
           afterRestore =
             mkOption {
               description = "Hooks to run after a restore.";
               type = listOf str;
-              default = afterBackup;
+              default = afterRestore;
             }
-            // optionalAttrs (afterBackupText != null) {
-              defaultText = literalMD afterBackupText;
+            // optionalAttrs (afterRestoreText != null) {
+              defaultText = literalMD afterRestoreText;
             };
         };
       };
@@ -192,6 +132,7 @@ in
 
         Options set by the provider module that indicates the name of the backup and restore scripts.
       '';
+
       type = submodule (
         { options, ... }: {
           options = {

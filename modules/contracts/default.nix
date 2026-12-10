@@ -17,7 +17,10 @@ let
         requestCfg:
         submodule {
           options = {
-            request = mkRequest requestCfg;
+            request = mkRequest requestCfg // {
+              # Without this, options.*.loc loses the parent path "request".
+              default = { };
+            };
 
             result = mkResult { };
           };
@@ -32,7 +35,10 @@ let
           options = {
             request = mkRequest { };
 
-            result = mkResult { };
+            result = mkResult { } // {
+              # Without this, options.*.loc loses the parent path "result".
+              default = { };
+            };
           };
         });
 
