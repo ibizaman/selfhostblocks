@@ -1,14 +1,12 @@
-{ lib, shb, ... }:
+{ lib, ... }:
 let
   inherit (lib)
     mkOption
     literalExpression
     literalMD
     optionalAttrs
-    optionalString
     ;
   inherit (lib.types) submodule str;
-  inherit (shb) anyNotNull;
 in
 {
   mkRequest =
@@ -29,32 +27,6 @@ in
         Options set by the requester module
         enforcing how to backup files.
       '';
-
-      default = {
-        inherit
-          user
-          backupName
-          backupCmd
-          restoreCmd
-          ;
-      };
-
-      defaultText =
-        optionalString
-          (anyNotNull [
-            userText
-            backupNameText
-            backupCmdText
-            restoreCmdText
-          ])
-          (literalMD ''
-            {
-              user = ${if userText != null then userText else user};
-              backupName = ${if backupNameText != null then backupNameText else backupName};
-              backupCmd = ${if backupCmdText != null then backupCmdText else backupCmd};
-              restoreCmd = ${if restoreCmdText != null then restoreCmdText else restoreCmd};
-            }
-          '');
 
       type = submodule {
         options = {
@@ -126,22 +98,6 @@ in
 
         Options set by the provider module that indicates the name of the backup and restore scripts.
       '';
-      default = {
-        inherit restoreScript backupService;
-      };
-
-      defaultText =
-        optionalString
-          (anyNotNull [
-            restoreScriptText
-            backupServiceText
-          ])
-          (literalMD ''
-            {
-              restoreScript = ${if restoreScriptText != null then restoreScriptText else restoreScript};
-              backupService = ${if backupServiceText != null then backupServiceText else backupService};
-            }
-          '');
 
       type = submodule {
         options = {

@@ -21,7 +21,7 @@ in
       description = ''
         Request part of the dashboard contract.
       '';
-      default = { };
+
       type = submodule {
         options = {
           externalUrl =
@@ -68,7 +68,7 @@ in
 
         No option is provided here.
       '';
-      default = { };
+
       type = submodule {
         options = {
         };
