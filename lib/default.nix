@@ -189,7 +189,7 @@ let
           if builtins.isAttrs val && cond val then
             lib.attrsets.mapAttrs (n: v: recurse (path ++ [ n ]) v) val
           else if builtins.isList val && cond val then
-            lib.lists.imap0 (i: v: recurse (path ++ [ (builtins.toString i) ]) v) val
+            lib.lists.imap0 (i: v: recurse (path ++ [ (toString i) ]) v) val
           else
             f path val;
       in
@@ -331,11 +331,7 @@ let
       { pkgs, tests }:
       let
         formatValue =
-          val:
-          if (builtins.isList val || builtins.isAttrs val) then
-            builtins.toJSON val
-          else
-            builtins.toString val;
+          val: if (builtins.isList val || builtins.isAttrs val) then builtins.toJSON val else toString val;
 
         resultToString =
           {
@@ -368,7 +364,7 @@ let
         results = pkgs.lib.runTests tests;
       in
       if results != [ ] then
-        builtins.throw (concatStringsSep "\n" (map resultToString (lib.traceValSeq results)))
+        throw (concatStringsSep "\n" (map resultToString (lib.traceValSeq results)))
       else
         pkgs.runCommand "nix-flake-tests-success" { } "echo > $out";
 
