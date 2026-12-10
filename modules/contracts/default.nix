@@ -4,7 +4,7 @@
   shb,
 }:
 let
-  inherit (lib) mkOption optionalAttrs;
+  inherit (lib) mkOption;
   inherit (lib.types) anything submodule;
 
   mkContractFunctions =
@@ -61,10 +61,8 @@ let
   importContract =
     module:
     let
-      importedModule = pkgs.callPackage module {
-        shb = shb // {
-          inherit contracts;
-        };
+      importedModule = import module {
+        inherit lib;
       };
     in
     (mkContractFunctions {
