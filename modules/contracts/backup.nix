@@ -1,8 +1,4 @@
-{
-  lib,
-  pkgs,
-  ...
-}:
+{ lib }:
 let
   inherit (lib)
     literalMD
@@ -173,62 +169,5 @@ in
           };
         }
       );
-    };
-
-  passthru.mkRestoreScript =
-    {
-      name,
-      user,
-      backupCmd,
-      restoreCmd,
-      listCmd,
-      execCmd,
-    }:
-    pkgs.writeShellApplication {
-      inherit name;
-
-      text = ''
-        usage() {
-          echo "$0 snapshots"
-          echo "$0 backup"
-          echo "$0 restore <snapshot>"
-          echo "$0 exec <arg> [<args>...]"
-        }
-
-        if [ -z "''${1:-}" ]; then
-          usage
-          exit 0
-        fi
-
-        case "$1" in
-          restore)
-            shift
-            snapshot="$1"
-
-            echo "Will restore snapshot '$snapshot'"
-
-            ${restoreCmd}
-            ;;
-          backup)
-            shift
-
-            ${backupCmd}
-            ;;
-          snapshots) 
-            shift
-
-            ${listCmd}
-            ;;
-          exec)
-            shift
-
-            ${execCmd} "$@"
-            ;;
-          *)
-            usage
-            exit 1
-            ;;
-        esac
-      '';
     };
 }

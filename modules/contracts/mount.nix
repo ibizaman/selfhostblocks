@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib }:
 lib.types.submodule {
   freeformType = lib.types.anything;
 

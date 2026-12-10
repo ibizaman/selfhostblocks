@@ -445,7 +445,7 @@ in
                 sname = scriptName n instance.settings.repository;
                 fname = fullName n instance.settings.repository;
               in
-              shb.contracts.backup.mkRestoreScript {
+              shb.mkRestoreScript {
                 name = fname;
                 user = instance.request.user;
                 backupCmd = "systemctl start --wait ${fname}";
@@ -471,7 +471,7 @@ in
                 sname = scriptName n instance.settings.repository;
                 fname = fullName n instance.settings.repository;
               in
-              shb.contracts.backup.mkRestoreScript {
+              shb.mkRestoreScript {
                 name = fname;
                 user = instance.request.user;
                 backupCmd = "systemctl start --wait ${fname}";

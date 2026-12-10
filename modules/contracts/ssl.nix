@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib }:
 rec {
   certs-paths = lib.types.submodule {
     freeformType = lib.types.anything;
