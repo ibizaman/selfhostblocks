@@ -121,6 +121,9 @@ let
 
   clientLdapLogin =
     { config, ... }:
+    let
+      selectCommandLine = "page.get_by_role('listitem').filter(has_text='Command Line').click()";
+    in
     {
       imports = [
         shb.test.baseModule
@@ -159,7 +162,7 @@ let
               ];
             }
             {
-              beforeHook = "page.get_by_text(re.compile('Command Line')).click()";
+              beforeHook = selectCommandLine;
               username = "alice";
               password = "AlicePassword";
               nextPageExpect = [
@@ -167,7 +170,7 @@ let
               ];
             }
             {
-              beforeHook = "page.get_by_text(re.compile('Command Line')).click()";
+              beforeHook = selectCommandLine;
               username = "alice";
               password = "notAlicePassword";
               nextPageExpect = [
@@ -175,7 +178,7 @@ let
               ];
             }
             {
-              beforeHook = "page.get_by_text(re.compile('Command Line')).click()";
+              beforeHook = selectCommandLine;
               username = "bob";
               password = "BobPassword";
               nextPageExpect = [
@@ -183,7 +186,7 @@ let
               ];
             }
             {
-              beforeHook = "page.get_by_text(re.compile('Command Line')).click()";
+              beforeHook = selectCommandLine;
               username = "bob";
               password = "notBobPassword";
               nextPageExpect = [
@@ -191,7 +194,7 @@ let
               ];
             }
             {
-              beforeHook = "page.get_by_text(re.compile('Command Line')).click()";
+              beforeHook = selectCommandLine;
               username = "charlie";
               password = "CharliePassword";
               nextPageExpect = [
