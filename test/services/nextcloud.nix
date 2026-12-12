@@ -8,7 +8,7 @@ let
   adminUser = "root";
   # Test-only password: user:add enforces the default password policy.
   adminPass = "Nextcloud-Test-Admin-48!";
-  oidcSecret = "oidcSecret";
+  oidcSecret = ''test-only-"oidc\secret'';
 
   commonTestScript = shb.test.mkScripts {
     hasSSL = { node, ... }: !(isNull node.config.shb.nextcloud.ssl);
@@ -369,7 +369,13 @@ let
       };
       shb.hardcodedsecret.oidcAutheliaSecret = {
         request = config.shb.nextcloud.apps.sso.secretForAuthelia.request;
-        settings.content = oidcSecret;
+        # Use the PBKDF2-SHA512 hash of oidcSecret here for two reasons:
+        # 1. Authelia recommends storing the hash in its configuration. Nextcloud uses the plaintext.
+        #    https://www.authelia.com/integration/openid-connect/frequently-asked-questions/#how-do-i-generate-a-client-identifier-or-client-secret
+        # 2. SHB inserts secret values into Authelia's YAML without escaping them.
+        #    Using the plaintext here could break that YAML on the quote or backslash in oidcSecret.
+        #    https://github.com/ibizaman/selfhostblocks/blob/1d977bf465f2db68892d992c301c4340bc570488/lib/default.nix#L99-L101
+        settings.content = "$pbkdf2-sha512$310000$O897iNT9oG46gzDVvG.gJA$Bs4aWTtEUV5ZJXTAZ8Gghc8g4xZV0wEnXFW6L2QqEH3SSg3ynDsrkoPev8IN7qlSukb.6MASrHBfmaxq0g0kgg";
       };
     };
 
