@@ -191,7 +191,7 @@ let
             username = "charlie";
             password = "CharliePassword";
             nextPageExpect = [
-              "expect(page).to_have_url(re.compile('.*/error/403'), timeout=10000)"
+              "page.wait_for_url('**/error/403', wait_until='commit')"
             ];
           }
         ];
