@@ -203,56 +203,6 @@
           };
         };
 
-        # Documentation redirect generation tool - scans HTML files for anchor mappings
-        packages.generateRedirects =
-          let
-            # Python patch to inject redirect collector
-            pythonPatch = pkgs.writeText "nixos-render-docs-patch.py" ''
-              # Load redirect collector patch
-              try:
-                  import sys, os
-                  sys.path.insert(0, os.path.dirname(__file__) + '/..')
-                  import missing_refs_collector
-              except Exception as e:
-                  print(f"Warning: Failed to load redirect collector: {e}", file=sys.stderr)
-            '';
-
-            # Patched nixos-render-docs that collects redirects during HTML generation
-            nixos-render-docs-patched = pkgs.writeShellApplication {
-              name = "nixos-render-docs";
-              runtimeInputs = [ pkgs.nixos-render-docs ];
-              text = ''
-                TEMP_DIR=$(mktemp -d); trap 'rm -rf "$TEMP_DIR"' EXIT
-
-                cp -r ${pkgs.nixos-render-docs}/${pkgs.python3.sitePackages}/nixos_render_docs "$TEMP_DIR/"
-                chmod -R +w "$TEMP_DIR"
-                cp ${./docs/generate-redirects-nixos-render-docs.py} "$TEMP_DIR/missing_refs_collector.py"
-                echo '{}' > "$TEMP_DIR/empty_redirects.json"
-                cat ${pythonPatch} >> "$TEMP_DIR/nixos_render_docs/__init__.py"
-
-                ARGS=()
-                while [[ $# -gt 0 ]]; do
-                  case $1 in
-                    --redirects) ARGS+=("$1" "$TEMP_DIR/empty_redirects.json"); shift 2 ;;
-                    *) ARGS+=("$1"); shift ;;
-                  esac
-                done
-
-                export PYTHONPATH="$TEMP_DIR:''${PYTHONPATH:-}"
-                nixos-render-docs "''${ARGS[@]}"
-              '';
-            };
-          in
-          (self.packages.${system}.manualHtml.override {
-            nixos-render-docs = nixos-render-docs-patched;
-          }).overrideAttrs
-            (old: {
-              installPhase = ''
-                ${old.installPhase}
-                ln -sf share/doc/selfhostblocks/redirects.json $out/redirects.json
-              '';
-            });
-
         packages.manualHtml-watch = pkgs.writeShellApplication {
           name = "manualHtml-watch";
           runtimeInputs = [
@@ -262,7 +212,7 @@
           text = ''
             while sleep 1; do
               find . -name "*.nix" -o -name "*.md" \
-                | entr -d sh -c '(nix run --offline .#update-redirects && nix build --offline .#manualHtml)' || :
+                | entr -d nix build --offline .#manualHtml || :
             done
           '';
         };
@@ -305,34 +255,6 @@
             '';
           }
         ) { };
-
-        # Run "nix run .#update-redirects" to regenerate docs/redirects.json
-        apps.update-redirects = {
-          type = "app";
-          program = "${
-            pkgs.writeShellApplication {
-              name = "update-redirects";
-              runtimeInputs = [
-                pkgs.nix
-                pkgs.jq
-              ];
-              text = ''
-                echo "=== SelfHostBlocks Redirects Updater ==="
-                echo "Generating fresh ./docs/redirects.json..."
-
-                nix build .#generateRedirects || { echo "Error: Failed to generate redirects" >&2; exit 1; }
-                [[ -f result/redirects.json ]] || { echo "Error: Generated redirects file not found" >&2; exit 1; }
-
-                echo "Generated $(jq 'keys | length' result/redirects.json) redirects"
-
-                [[ -f docs/redirects.json ]] && cp docs/redirects.json docs/redirects.json.backup && echo "Created backup"
-                cp result/redirects.json docs/redirects.json
-                echo "  Updated docs/redirects.json"
-                echo "To verify: nix build .#manualHtml"
-              '';
-            }
-          }/bin/update-redirects";
-        };
 
         shells = pkgs.mkShell {
           packages = [

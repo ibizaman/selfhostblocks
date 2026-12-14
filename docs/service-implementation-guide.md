@@ -392,27 +392,7 @@ packages.manualHtml = pkgs.callPackage ./docs {
 };
 ```
 
-### 7. Update Redirects Automatically {#update-redirects-automatically}
-
-After creating documentation, generate the required redirects:
-
-```bash
-# Scan documentation and add missing redirects
-nix run .#update-redirects
-
-# Review the changes
-git diff docs/redirects.json
-
-# The tool will show what redirects were added
-```
-
-The automation will:
-- Find all heading IDs in your documentation
-- Generate appropriate redirect entries
-- Add them to `docs/redirects.json`
-- Follow established naming patterns
-
-### 8. Handle Unfree Dependencies {#handle-unfree-dependencies}
+### 7. Handle Unfree Dependencies {#handle-unfree-dependencies}
 
 If the service requires unfree packages:
 
@@ -440,9 +420,6 @@ Update CI workflow if needed:
 
 ### Local Testing {#local-testing}
 ```bash
-# Test redirect automation
-nix run .#update-redirects
-
 # Test all service variants (replace ${system} with your system, e.g., x86_64-linux)
 nix build .#checks.${system}.vm_servicename_basic
 nix build .#checks.${system}.vm_servicename_backup
@@ -457,7 +434,7 @@ nix flake check
 # For interactive testing and debugging, see docs/contributing.md:
 # nix run .#checks.${system}.vm_servicename_basic.driverInteractive
 
-# Test documentation build (includes redirect validation)
+# Test documentation build
 nix build .#manualHtml
 ```
 
@@ -476,9 +453,8 @@ nix run .#manualHtml-watch
 4. **Add monitoring** - implement health checks
 5. **Add authentication** - LDAP and SSO integration
 6. **Create documentation** - write service documentation with heading IDs
-7. **Update redirects** - run `nix run .#update-redirects` to generate redirects
-8. **Comprehensive testing** - all 6 test variants
-9. **Final validation** - ensure documentation builds correctly
+7. **Comprehensive testing** - all 6 test variants
+8. **Final validation** - ensure documentation builds correctly
 
 ## Common Pitfalls and Solutions {#common-pitfalls-and-solutions}
 
@@ -513,78 +489,6 @@ nix run .#manualHtml-watch
 7. **Iterative development** - build complexity gradually
 8. **CI/CD validation** - ensure all tests pass before submission
 
-## Redirect Management {#redirect-management}
-
-SelfHostBlocks uses `nixos-render-docs` for documentation generation, which includes built-in redirect validation. The `docs/redirects.json` file maps documentation identifiers to their target URLs.
-
-### Automated Redirect Generation {#automated-redirect-generation}
-
-SelfHostBlocks includes an automated redirect management tool that leverages the official `nixos-render-docs` ecosystem:
-
-```bash
-# Generate fresh redirects from HTML documentation
-nix run .#update-redirects
-```
-
-This tool:
-- **Generates HTML documentation** using `nixos-render-docs` with redirect collection enabled
-- **Scans actual HTML files** for anchor IDs to ensure perfect accuracy
-- **Creates fresh redirects** from scratch by mapping anchors to their real file locations
-- **Filters system-generated anchors** (excludes `opt-*` and `selfhostblock*` entries)
-- **Provides interactive confirmation** before updating `docs/redirects.json`
-
-### How Redirects Work {#how-redirects-work}
-
-1. **nixos-render-docs validation**: During documentation builds, `nixos-render-docs` automatically validates that all heading IDs have corresponding redirect entries
-2. **Automated maintenance**: The `update-redirects` tool automatically maintains `redirects.json` by:
-   - Building HTML documentation with patched `nixos-render-docs`
-   - Scanning generated HTML files for actual anchor IDs and their file locations
-   - Creating accurate redirect mappings without guesswork or pattern matching
-3. **Manual override**: You can still manually edit `docs/redirects.json` for special cases
-
-### Redirect Patterns {#redirect-patterns}
-
-The automation follows these patterns when mapping headings to redirect targets:
-
-| Heading ID | Source File | Redirect Target | 
-|------------|-------------|-----------------|
-| `services-nzbget-basic` | `modules/services/nzbget/docs/default.md` | `["services-nzbget.html#services-nzbget-basic"]` |
-| `blocks-monitoring` | `modules/blocks/monitoring/docs/default.md` | `["blocks-monitoring.html#blocks-monitoring"]` |
-| `demo-nextcloud` | `demo/nextcloud/README.md` | `["demo-nextcloud.html#demo-nextcloud"]` |
-| `contracts` | `docs/contracts.md` | `["contracts.html#contracts"]` |
-
-Note: Redirects always include the anchor link (`#heading-id`) to jump to the specific heading within the target page.
-
-### Adding New Service Documentation {#adding-new-service-documentation}
-
-When implementing a new service, the redirect workflow is now automated:
-
-1. **Write documentation** with heading IDs:
-   ```markdown
-   # NewService {\#services-newservice}
-   ## Basic Configuration {\#services-newservice-basic}
-   ```
-
-2. **Update redirects automatically**:
-   ```bash
-   nix run .#update-redirects
-   ```
-
-3. **Review and commit** the changes:
-   ```bash
-   git add docs/redirects.json modules/services/newservice/docs/default.md
-   git commit -m "Add newservice documentation"
-   ```
-
-### Build-time Validation {#build-time-validation}
-
-The documentation build process will fail if:
-- Any documentation heading ID lacks a corresponding redirect entry
-- Redirect targets point to non-existent content  
-- There are formatting errors in the redirects file
-
-This ensures documentation links remain functional when content is moved or reorganized.
-
 ## Resources {#resources}
 
 - **Contributing guide**: `docs/contributing.md` for authoritative development workflows and testing procedures
@@ -593,8 +497,7 @@ This ensures documentation links remain functional when content is moved or reor
 - **Test framework**: `test/common.nix` for testing utilities and patterns
 - **NixOS options**: https://search.nixos.org/options for upstream service options
 - **SHB documentation**: Generated docs showing existing service patterns
-- **Redirect automation**: `nix run .#update-redirects` for automated redirect management
-- **nixos-render-docs**: Built-in redirect validation and documentation generation
+- **nixos-render-docs**: Documentation generation
 
 ## Quick Reference {#quick-reference}
 
@@ -612,16 +515,13 @@ vim flake.nix  # Add to allModules and checks
 # 4. Write documentation
 vim modules/services/SERVICENAME/docs/default.md
 
-# 5. Generate redirects
-nix run .#update-redirects
-
-# 6. Test everything  
+# 5. Test everything
 nix flake check  # Run all tests (recommended)
 # Or test specific variants:
 # nix build .#checks.${system}.vm_SERVICENAME_basic
 nix build .#manualHtml
 
-# 7. Commit changes
+# 6. Commit changes
 git add .
 git commit -m "Add SERVICENAME with full integration"
 ```

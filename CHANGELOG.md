@@ -16,6 +16,10 @@ Template:
 
 # Upcoming Release
 
+## Other Changes
+
+- Remove `docs/redirects.json` and the `update-redirects` command.
+
 # v0.11.0
 
 ## Breaking Changes
