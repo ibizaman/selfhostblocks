@@ -17,3 +17,12 @@ nav.toc-sidebar summary::before {
     grid-column: 2;
   }
 }
+
+li.listitem > p {
+  margin-bottom: 0.25rem;
+}
+
+li.listitem > ul,
+li.listitem > ol {
+  margin-bottom: 0;
+}
