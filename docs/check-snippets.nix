@@ -44,7 +44,7 @@ let
 in
 # As in nixos/modules/system/activation/top-level.nix.
 lib.asserts.checkAssertWarn evaluated.config.assertions evaluated.config.warnings (
-  pkgs.runCommand "check-doc-snippets-${baseNameOf (dirOf markdownFile)}" { } ''
+  pkgs.runCommand "check-doc-snippets" { } ''
     touch $out
   ''
 )

@@ -228,6 +228,9 @@
           inherit patchNixpkgs;
           patchedNixpkgs = patchedNixpkgs system;
           checkDocSnippets = pkgs.callPackage ./docs/check-snippets.nix { inherit self system; };
+          checkAllDocSnippets = pkgs.callPackage ./docs/check-all-snippets.nix {
+            inherit (self.lib.${system}) checkDocSnippets;
+          };
         };
 
         # To see the traces, run:
@@ -367,6 +370,20 @@
             // (vm_test "contracts-databasebackup" ./test/contracts/databasebackup.nix)
             // (vm_test "contracts-datasetbackup" ./test/contracts/datasetbackup.nix)
             // (vm_test "contracts-secret" ./test/contracts/secret.nix)
+            // self.lib.${system}.checkAllDocSnippets {
+              root = ./demo;
+              checkName =
+                components:
+                [
+                  "docs"
+                  "demo"
+                ]
+                ++ components;
+            }
+            // self.lib.${system}.checkAllDocSnippets {
+              root = ./modules;
+              checkName = components: [ "docs" ] ++ pkgs.lib.subtractLists [ "docs" "default" ] components;
+            }
           );
 
       }
