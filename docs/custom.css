@@ -80,6 +80,7 @@ dl.variablelist > dd > table.simplelist code.filename {
   --heading-color: #ad600b;
   --small-heading-color: #ad600b;
   --string-color: #5b6f16;
+  --sidebar-text-color: #555;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -87,6 +88,7 @@ dl.variablelist > dd > table.simplelist code.filename {
     --heading-color: #ff9800;
     --small-heading-color: #ff9800;
     --string-color: #b1d631;
+    --sidebar-text-color: #b0b0b0;
   }
 }
 
@@ -107,4 +109,13 @@ a.heading-link {
 a.heading-link:hover::after {
   content: " #";
   opacity: 0.5;
+}
+
+/* Sidebar menu less prominent than the content, except for the current page. */
+nav.toc-sidebar {
+  color: var(--sidebar-text-color);
+}
+
+nav.toc-sidebar a.active {
+  color: var(--main-text-color);
 }
