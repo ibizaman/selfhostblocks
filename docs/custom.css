@@ -26,3 +26,43 @@ li.listitem > ul,
 li.listitem > ol {
   margin-bottom: 0;
 }
+
+/* Options lists */
+dl.variablelist > dt:not(:first-child) {
+  margin-top: 1.5rem;
+}
+
+dl.variablelist > dd {
+  margin-top: 0.5rem;
+}
+
+dl.variablelist > dd > p {
+  margin-bottom: 0.25rem;
+}
+
+dl.variablelist > dd > pre {
+  margin: 0 0 0.25rem;
+}
+
+dl.variablelist pre code.hljs {
+  padding: 0.5em 1em;
+}
+
+/* Put the "Declared by:" label and its links on the same line. */
+dl.variablelist > dd > p:has(+ table.simplelist) {
+  display: inline;
+}
+
+dl.variablelist > dd > table.simplelist {
+  display: inline-table;
+  width: auto;
+  margin: 0;
+}
+
+dl.variablelist > dd > table.simplelist td {
+  vertical-align: baseline;
+}
+
+dl.variablelist > dd > table.simplelist code.filename {
+  padding: 0 0.4em;
+}
