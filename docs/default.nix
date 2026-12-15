@@ -154,6 +154,7 @@ stdenv.mkDerivation {
     # Use the nixpkgs manual's assets to match nixos-render-docs' HTML structure.
     cp ${pkgs.path}/doc/style.css out/style.css
     cp ${./custom.css} out/custom.css
+    cp ${./heading-links.js} out/heading-links.js
     # Keep the staged directory writable for installPhase's cross-filesystem move.
     cp -r --no-preserve=mode ${documentation-highlighter} out/highlightjs
     cp "${pkgs.roboto.src}/web/Roboto[ital,wdth,wght].ttf" out/Roboto.ttf
@@ -212,6 +213,7 @@ stdenv.mkDerivation {
       --stylesheet custom.css \
       --script ./highlightjs/highlight.pack.js \
       --script ./highlightjs/loader.js \
+      --script ./heading-links.js \
       --sidebar-depth 4 \
       --no-navheader \
       manual.md \

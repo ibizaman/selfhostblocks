@@ -97,3 +97,14 @@ h6 {
 .hljs-string {
   color: var(--string-color);
 }
+
+/* Titles link to their own anchor, see heading-links.js. */
+a.heading-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.heading-link:hover::after {
+  content: " #";
+  opacity: 0.5;
+}
