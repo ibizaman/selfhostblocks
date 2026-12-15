@@ -66,3 +66,34 @@ dl.variablelist > dd > table.simplelist td {
 dl.variablelist > dd > table.simplelist code.filename {
   padding: 0 0.4em;
 }
+
+/* Support dark mode in code blocks. */
+@media (prefers-color-scheme: dark) {
+  .hljs {
+    background: var(--codeblock-background);
+    color: var(--codeblock-text-color);
+  }
+}
+
+/* Colors from the Emacs mustang theme, darker in light mode for contrast. */
+:root {
+  --heading-color: #ad600b;
+  --small-heading-color: #ad600b;
+  --string-color: #5b6f16;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --heading-color: #ff9800;
+    --small-heading-color: #ff9800;
+    --string-color: #b1d631;
+  }
+}
+
+h6 {
+  color: var(--heading-color);
+}
+
+.hljs-string {
+  color: var(--string-color);
+}
