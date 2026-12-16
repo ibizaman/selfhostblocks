@@ -10,11 +10,11 @@ Compared to the upstream nixpkgs module, this module is tightly integrated
 with SHB which allows easy configuration of SSO with [OIDC integration](#blocks-authelia-shb-oidc)
 as well as some extensive [troubleshooting](#blocks-authelia-troubleshooting) features.
 
-Note that forward authentication is configured with the [nginx block](blocks-nginx.html#blocks-nginx-usage-shbforwardauth).
+Note that forward authentication is configured with the [nginx block](#blocks-nginx-usage-shbforwardauth).
 
 ## Features {#services-authelia-features}
 
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard. [Manual](#services-authelia-usage-applicationdashboard)
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard. [Manual](#services-authelia-usage-applicationdashboard)
 
 ## Usage {#services-authelia-usage}
 
@@ -24,8 +24,8 @@ Authelia cannot work without SSL and LDAP.
 So setting up the Authelia block requires to setup the [SSL block][] first
 and the [LLDAP block][] first.
 
-[SSL block]: blocks-ssl.html
-[LLDAP block]: blocks-lldap.html
+[SSL block]: #block-ssl
+[LLDAP block]: #blocks-lldap
 
 SSL is required to encrypt the communication and LDAP is used to handle users and group assignments.
 Authelia will allow access to a given resource only if the user that is authenticated
@@ -80,7 +80,7 @@ shb.sops.secret."authelia/smtp_password".request = config.shb.authelia.smtp.pass
 ```
 
 This assumes secrets are setup with SOPS
-as mentioned in [the secrets setup section](usage.html#usage-secrets) of the manual.
+as mentioned in [the secrets setup section](#usage-secrets) of the manual.
 It's a bit annoying to setup all those secrets but it's only necessary once.
 Use `nix run nixpkgs#openssl -- rand -hex 64` to generate them.
 
@@ -90,7 +90,7 @@ This is done using Sops' `key` option.
 
 ### Declarative LDAP {#services-authelia-usage-declarative-ldap}
 
-When using [declarative LDAP](blocks-lldap.html#blocks-lldap-manage-users),
+When using [declarative LDAP](#blocks-lldap-manage-users),
 add this nix config to setup your user to have access to the mailserver:
 
 ```nix
@@ -104,7 +104,7 @@ add this nix config to setup your user to have access to the mailserver:
 ### Use mailserver block for SMTP {#services-authelia-usage-smtp}
 
 Instead of relying on an external service to send mails,
-why not use the provided [SHB mailserver](services-mailserver.html)?
+why not use the provided [SHB mailserver](#services-mailserver)?
 
 ```nix
 let
@@ -122,15 +122,15 @@ in
 }
 ```
 
-See the [mailserver documentation](services-mailserver.html#services-mailserver-usage-smtp)
+See the [mailserver documentation](#services-mailserver-usage-smtp)
 for more possible configurations, for example with declarative LDAP users.
 
 ### Application Dashboard {#services-authelia-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#blocks-authelia-options-shb.authelia.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {
@@ -148,7 +148,7 @@ integrating with this block is done by configuring the service itself
 and linking it to this Authelia block through the `endpoint` option
 and by sharing a secret:
 
-[services]: services.html
+[services]: #services
 [OIDC]: https://openid.net/developers/how-connect-works/
 
 ```nix
@@ -255,7 +255,7 @@ To access the UI, we will need to create an `open-webui_user` and
 
 ## Forward Auth {#blocks-authelia-forward-auth}
 
-Forward authentication is provided by the [nginx block](blocks-nginx.html#blocks-nginx-usage-ssl).
+Forward authentication is provided by the [nginx block](#blocks-nginx-usage-ssl).
 
 ## Troubleshooting {#blocks-authelia-troubleshooting}
 
@@ -268,7 +268,7 @@ Set the [debug][opt-debug] option to `true` to:
   which prints all requests and responses headers and body
   to the systemd service `mitmdump-authelia-${config.shb.authelia.subdomain}.${config.shb.authelia.domain}.service`.
 
-[shb.mitmdump]: ./blocks-mitmdump.html
+[shb.mitmdump]: #blocks-mitmdump
 
 ## Tests {#blocks-authelia-tests}
 

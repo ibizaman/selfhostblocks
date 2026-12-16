@@ -2,7 +2,7 @@
 
 Defined in [`/modules/blocks/karakeep.nix`](@REPO@/modules/blocks/karakeep.nix),
 found in the `selfhostblocks.nixosModules.karakeep` module.
-See [the manual](usage.html#usage-flake) for how to import the module in your code.
+See [the manual](#usage-flake) for how to import the module in your code.
 
 This service sets up [Karakeep][] which is a bookmarking service powered by LLMs.
 It integrates well with [Ollama][].
@@ -20,8 +20,8 @@ It integrates well with [Ollama][].
 - Meilisearch configured with production environment and master key.
 - Access through [subdomain](#services-karakeep-options-shb.karakeep.subdomain) using reverse proxy.
 - Access through [HTTPS](#services-karakeep-options-shb.karakeep.ssl) using reverse proxy.
-- [Backup](#services-karakeep-options-shb.karakeep.sso) through the [backup block](./blocks-backup.html).
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard. [Manual](#services-karakeep-usage-applicationdashboard)
+- [Backup](#services-karakeep-options-shb.karakeep.sso) through the [backup block](#contract-backup-providers).
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard. [Manual](#services-karakeep-usage-applicationdashboard)
 
 ## Usage {#services-karakeep-usage}
 
@@ -29,10 +29,10 @@ It integrates well with [Ollama][].
 
 The following snippet assumes a few blocks have been setup already:
 
-- the [secrets block](usage.html#usage-secrets) with SOPS,
-- the [`shb.ssl` block](blocks-ssl.html#usage),
-- the [`shb.lldap` block](blocks-lldap.html#blocks-lldap-global-setup).
-- the [`shb.authelia` block](blocks-authelia.html#blocks-sso-global-setup).
+- the [secrets block](#usage-secrets) with SOPS,
+- the [`shb.ssl` block](#block-ssl-usage),
+- the [`shb.lldap` block](#blocks-lldap-usage-configuration).
+- the [`shb.authelia` block](#blocks-authelia-usage-configuration).
 
 ```nix
 {
@@ -71,10 +71,10 @@ LDAP groups are created automatically.
 
 ### Application Dashboard {#services-karakeep-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#services-karakeep-options-shb.karakeep.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {

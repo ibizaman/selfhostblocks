@@ -1,6 +1,6 @@
 # SSL Generator Block {#block-ssl}
 
-This NixOS module is a block that implements the [SSL certificate generator](contracts-ssl.html) contract.
+This NixOS module is a block that implements the [SSL certificate generator](#contract-ssl) contract.
 
 It is implemented by:
 - [`shb.certs.cas.selfsigned`][10] and [`shb.certs.certs.selfsigned`][11]: Generates self-signed certificates,
@@ -10,9 +10,9 @@ It is implemented by:
 [1]: https://search.nixos.org/packages?channel=23.11&show=gnutls&from=0&size=50&sort=relevance&type=packages&query=certtool
 [2]: https://letsencrypt.org/
 
-[10]: blocks-ssl.html#blocks-ssl-options-shb.certs.cas.selfsigned
-[11]: blocks-ssl.html#blocks-ssl-options-shb.certs.certs.selfsigned
-[12]: blocks-ssl.html#blocks-ssl-options-shb.certs.certs.letsencrypt
+[10]: #blocks-ssl-options-shb.certs.cas.selfsigned
+[11]: #blocks-ssl-options-shb.certs.certs.selfsigned
+[12]: #blocks-ssl-options-shb.certs.certs.letsencrypt
 
 ## Self-Signed Certificates {#block-ssl-impl-self-signed}
 
@@ -115,13 +115,13 @@ generator finished:
 config.shb.certs.systemdService
 ```
 
-See also the [SSL certificate generator usage](contracts-ssl.html#ssl-contract-usage) for a more detailed usage
+See also the [SSL certificate generator usage](#contract-ssl-usage) for a more detailed usage
 example.
 
 ## Monitoring {#blocks-ssl-monitoring}
 
 A dashboard for SSL certificates is provided.
-See [SSL Certificates Dashboard and Alert](blocks-monitoring.html#blocks-monitoring-ssl) section in the monitoring chapter.
+See [SSL Certificates Dashboard and Alert](#blocks-monitoring-ssl) section in the monitoring chapter.
 
 ## Debug {#block-ssl-debug}
 

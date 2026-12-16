@@ -9,10 +9,10 @@ This NixOS module is a service that sets up a [Vaultwarden Server](https://githu
 - Access through subdomain using reverse proxy.
 - Access through HTTPS using reverse proxy.
 - Automatic setup of Redis database for caching.
-- Backup of the data directory through the [backup contract](./contracts-backup.html).
+- Backup of the data directory through the [backup contract](#contract-backup).
 - [Integration Tests](@REPO@/test/services/vaultwarden.nix)
   - Tests /admin can only be accessed when authenticated with SSO.
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard.
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard.
 
 ## Usage {#services-vaultwarden-usage}
 
@@ -44,14 +44,14 @@ shb.sops.secret."vaultwarden/smtp".request = config.shb.vaultwarden.smtp.passwor
 ```
 
 This assumes secrets are setup with SOPS
-as mentioned in [the secrets setup section](usage.html#usage-secrets) of the manual.
+as mentioned in [the secrets setup section](#usage-secrets) of the manual.
 Secrets can be randomly generated with `nix run nixpkgs#openssl -- rand -hex 64`.
 
 The SMTP configuration is needed to invite users to Vaultwarden.
 
 ### HTTPS {#services-vaultwarden-usage-https}
 
-If the `shb.ssl` block is used (see [manual](blocks-ssl.html#usage) on how to set it up),
+If the `shb.ssl` block is used (see [manual](#block-ssl-usage) on how to set it up),
 the instance will be reachable at `https://vaultwarden.example.com`.
 
 Here is an example with Let's Encrypt certificates, validated using the HTTP method:
@@ -78,7 +78,7 @@ shb.forgejo = {
 ### Use mailserver block for SMTP {#services-vaultwarden-usage-smtp}
 
 Instead of relying on an external service to send mails,
-why not use the provided [SHB mailserver](services-mailserver.html)?
+why not use the provided [SHB mailserver](#services-mailserver)?
 
 ```nix
 let
@@ -96,7 +96,7 @@ in
 }
 ```
 
-See the [mailserver documentation](services-mailserver.html#services-mailserver-usage-smtp)
+See the [mailserver documentation](#services-mailserver-usage-smtp)
 for more possible configurations, for example with declarative LDAP users.
 
 ### SSO {#services-vaultwarden-usage-sso}
@@ -106,8 +106,8 @@ To protect the `/admin` endpoint and avoid needing a secret passphrase for it, w
 We will use the [SSO block][] provided by Self Host Blocks.
 Assuming it [has been set already][SSO block setup], add the following configuration:
 
-[SSO block]: blocks-sso.html
-[SSO block setup]: blocks-sso.html#blocks-sso-global-setup
+[SSO block]: #blocks-authelia
+[SSO block setup]: #blocks-authelia-usage-configuration
 
 ```nix
 shb.vaultwarden.authEndpoint = "https://${config.shb.authelia.subdomain}.${config.shb.authelia.domain}";
@@ -129,7 +129,7 @@ shb.zfs.datasets."postgresql".path = "/var/lib/postgresql";
 
 ### Backup {#services-vaultwarden-backup}
 
-Backing up Vaultwarden using the [Restic block](blocks-restic.html) is done like so:
+Backing up Vaultwarden using the [Restic block](#blocks-restic) is done like so:
 
 ```nix
 shb.restic.instances."vaultwarden" = {
@@ -146,10 +146,10 @@ You can define any number of Restic instances to backup Vaultwarden multiple tim
 
 ### Application Dashboard {#services-vaultwarden-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#services-vaultwarden-options-shb.vaultwarden.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {

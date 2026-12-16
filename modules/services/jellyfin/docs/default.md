@@ -18,8 +18,8 @@ this one sets up, in a fully declarative manner:
 - Declarative plugin installation. [Manual](#services-jellyfin-options-shb.jellyfin.plugins).
 - Declarative [LDAP](#services-jellyfin-options-shb.jellyfin.ldap) configuration.
 - Declarative [SSO](#services-jellyfin-options-shb.jellyfin.sso) configuration.
-- [Backup](#services-jellyfin-options-shb.jellyfin.backup) through the [backup block](./blocks-backup.html). [Manual](#services-jellyfin-usage-backup).
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard. [Manual](#services-jellyfin-usage-applicationdashboard)
+- [Backup](#services-jellyfin-options-shb.jellyfin.backup) through the [backup block](#contract-backup-providers). [Manual](#services-jellyfin-usage-backup).
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard. [Manual](#services-jellyfin-usage-applicationdashboard)
 
 ## Usage {#services-jellyfin-usage}
 
@@ -27,10 +27,10 @@ this one sets up, in a fully declarative manner:
 
 The following snippet assumes a few blocks have been setup already:
 
-- the [secrets block](usage.html#usage-secrets) with SOPS,
-- the [`shb.ssl` block](blocks-ssl.html#usage),
-- the [`shb.lldap` block](blocks-lldap.html#blocks-lldap-global-setup).
-- the [`shb.authelia` block](blocks-authelia.html#blocks-sso-global-setup).
+- the [secrets block](#usage-secrets) with SOPS,
+- the [`shb.ssl` block](#block-ssl-usage),
+- the [`shb.lldap` block](#blocks-lldap-usage-configuration).
+- the [`shb.authelia` block](#blocks-authelia-usage-configuration).
 
 ```nix
 shb.jellyfin = {
@@ -108,7 +108,7 @@ to the LDAP one.
 
 ### Certificates {#services-jellyfin-certs}
 
-For Let's Encrypt certificates with the [`shb.ssl` block](blocks-ssl.html#usage), add:
+For Let's Encrypt certificates with the [`shb.ssl` block](#block-ssl-usage), add:
 
 ```nix
 {
@@ -131,7 +131,7 @@ For Let's Encrypt certificates with the [`shb.ssl` block](blocks-ssl.html#usage)
 
 ### Backup {#services-jellyfin-usage-backup}
 
-Backing up Jellyfin using the [Restic block](blocks-restic.html) is done like so:
+Backing up Jellyfin using the [Restic block](#blocks-restic) is done like so:
 
 ```nix
 shb.restic.instances."jellyfin" = {
@@ -147,7 +147,7 @@ The `config.shb.jellyfin.backup` option provides what directories to backup.
 You can define any number of Restic instances to backup Jellyfin multiple times.
 
 You will then need to configure more options like the `repository`,
-as explained in the [restic](blocks-restic.html) documentation.
+as explained in the [restic](#blocks-restic) documentation.
 
 ### Impermanence {#services-jellyfin-impermanence}
 
@@ -172,10 +172,10 @@ shb.lldap.ensureUsers.USERNAME.groups = [
 
 ### Application Dashboard {#services-jellyfin-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#services-jellyfin-options-shb.jellyfin.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {

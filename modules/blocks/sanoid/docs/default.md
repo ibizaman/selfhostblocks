@@ -14,7 +14,7 @@ Defined in [`/modules/blocks/sanoid.nix`](@REPO@/modules/blocks/sanoid.nix):
 
 This block provides the following contracts:
 
-- [dataset backup contract](contracts-datasetbackup.html) under the [`shb.sanoid.backup`][backup] option.
+- [dataset backup contract](#contract-dataset-backup) under the [`shb.sanoid.backup`][backup] option.
   It is tested with the [generic contract tests][backup contract tests].
 
 [backup]: #blocks-sanoid-options-shb.sanoid.backup
@@ -40,7 +40,7 @@ Backup a dataset using the default Sanoid template:
 }
 ```
 
-This uses the dataset backup contract which is exposed through the ZFS module's [`shb.zfs.pools.<name>.datasets.<name>.datasetBackup`](blocks-zfs.html#blocks-zfs-options-shb.zfs.pools._name_.datasets._name_.datasetbackup) option.
+This uses the dataset backup contract which is exposed through the ZFS module's [`shb.zfs.pools.<name>.datasets.<name>.datasetBackup`](#blocks-zfs-options-shb.zfs.pools._name_.datasets._name_.datasetbackup) option.
 
 ### Custom Template {#blocks-sanoid-usage-custom-template}
 

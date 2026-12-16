@@ -41,9 +41,9 @@ options.
 
 The following snippet assumes a few blocks have been setup already:
 
-- the [secrets block](usage.html#usage-secrets) with SOPS,
-- the [`shb.ssl` block](blocks-ssl.html#usage),
-- the [`shb.lldap` block](blocks-lldap.html#blocks-lldap-global-setup).
+- the [secrets block](#usage-secrets) with SOPS,
+- the [`shb.ssl` block](#block-ssl-usage),
+- the [`shb.lldap` block](#blocks-lldap-usage-configuration).
 
 Configure a recursive, caching, DNSSEC-validating resolver separately, as [required by NixOS Mailserver](https://gitlab.com/simple-nixos-mailserver/nixos-mailserver/-/blob/3b3a0ca31f0ffb01e711473b3f729f95643c36a7/mail-server/assertions.nix#L60-89). The example uses Unbound; `networking.nameservers` can instead point to suitable existing resolvers.
 
@@ -176,7 +176,7 @@ in
 - Note `shb.vaultwarden.smtp.from_address` must be the same as the `username`
   as currently authentication to the mailserver requires it.
 
-With [declarative LDAP users](blocks-lldap.html#blocks-lldap-manage-users),
+With [declarative LDAP users](#blocks-lldap-manage-users),
 the sops key used to set the LDAP user can be reused:
 
 ```nix
@@ -200,7 +200,7 @@ By experience, this works better with iOS mail.
 
 ### Backup {#services-mailserver-usage-backup}
 
-Backing up your emails using the [Restic block](blocks-restic.html) is done like so:
+Backing up your emails using the [Restic block](#blocks-restic) is done like so:
 
 ```nix
 shb.restic.instances."mailserver" = {
@@ -216,7 +216,7 @@ The `config.shb.mailserver.backup` option provides what directories to backup.
 You can define any number of Restic instances to backup your emails multiple times.
 
 You will then need to configure more options like the `repository`,
-as explained in the [restic](blocks-restic.html) documentation.
+as explained in the [restic](#blocks-restic) documentation.
 
 ### Certificates {#services-mailserver-certs}
 
@@ -254,7 +254,7 @@ shb.zfs.datasets."safe/mailserver/index".path = config.shb.mailserver.impermanen
 
 ### Declarative LDAP {#services-mailserver-declarative-ldap}
 
-To add a user `USERNAME` to the user group when using [declarative LDAP users](blocks-lldap.html#blocks-lldap-manage-users), add:
+To add a user `USERNAME` to the user group when using [declarative LDAP users](#blocks-lldap-manage-users), add:
 
 ```nix
 shb.lldap.ensureUsers.USERNAME.groups = [
@@ -264,10 +264,10 @@ shb.lldap.ensureUsers.USERNAME.groups = [
 
 ### Application Dashboard {#services-mailserver-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#services-mailserver-options-shb.mailserver.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {

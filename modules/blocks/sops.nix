@@ -17,7 +17,7 @@ in
 
   options.shb.sops = {
     secret = mkOption {
-      description = "Secret following the [secret contract](./contracts-secret.html).";
+      description = "Secret following the [secret contract](#contract-secret).";
       default = { };
       type = attrsOf (
         shb.contracts.secret.mkProvider (

@@ -39,20 +39,20 @@ Legend: **N**: no but WIP; **P**: partial; **Y**: yes
 3. Works but the traces are not exported to Grafana yet.
 4. Uses LDAP indirectly through forward auth.
 
-[*Arr]: services-arr.html
-[Firefly-iii]: services-firefly-iii.html
-[Forgejo]: services-forgejo.html
-[Home-Assistant]: services-home-assistant.html
-[Homepage]: services-homepage.html
-[Immich]: services-immich.html
-[Jellyfin]: services-jellyfin.html
-[Karakeep]: services-karakeep.html
-[Nextcloud Server]: services-nextcloud.html
-[Open WebUI]: services-open-webui.html
-[Pinchflat]: services-pinchflat.html
-[Simple NixOS Mailserver]: services-mailserver.html
-[Vaultwarden]: services-vaultwarden.html
-[Navidrome]: services-navidrome.html
+[*Arr]: #services-arr
+[Firefly-iii]: #services-firefly-iii
+[Forgejo]: #services-forgejo
+[Home-Assistant]: #services-home-assistant
+[Homepage]: #services-homepage
+[Immich]: #services-immich
+[Jellyfin]: #services-jellyfin
+[Karakeep]: #services-karakeep
+[Nextcloud Server]: #services-nextcloudserver
+[Open WebUI]: #services-open-webui
+[Pinchflat]: #services-pinchflat
+[Simple NixOS Mailserver]: #services-mailserver
+[Vaultwarden]: #services-vaultwarden
+[Navidrome]: #services-navidrome
 
 **Dashboard** []{#services-category-dashboard}
 

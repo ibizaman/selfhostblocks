@@ -13,10 +13,10 @@ this one adds:
 - Declarative creation of [API keys](#services-immich-options-shb.immich.declarativeApiKeys) with custom permissions.
 - Access through [subdomain](#services-immich-options-shb.immich.subdomain)
   and [HTTPS](#services-immich-options-shb.immich.ssl) using reverse proxy. [Manual](#services-immich-usage).
-- [Backup](#services-immich-options-shb.immich.backup) through the [backup block](./blocks-backup.html). [Manual](#services-immich-usage-backup).
+- [Backup](#services-immich-options-shb.immich.backup) through the [backup block](#contract-backup-providers). [Manual](#services-immich-usage-backup).
 - [SSO](#services-immich-options-shb.immich.sso) integration.
 - Integration with Prometheus and Grafana with a dedicated dashboard.
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard. [Manual](#services-immich-usage-applicationdashboard)
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard. [Manual](#services-immich-usage-applicationdashboard)
 
 ## Usage {#services-immich-usage}
 
@@ -24,10 +24,10 @@ this one adds:
 
 The following snippet assumes a few blocks have been setup already:
 
-- the [secrets block](usage.html#usage-secrets) with SOPS,
-- the [`shb.ssl` block](blocks-ssl.html#usage),
-- the [`shb.lldap` block](blocks-lldap.html#blocks-lldap-global-setup).
-- the [`shb.authelia` block](blocks-authelia.html#blocks-sso-global-setup).
+- the [secrets block](#usage-secrets) with SOPS,
+- the [`shb.ssl` block](#block-ssl-usage),
+- the [`shb.lldap` block](#blocks-lldap-usage-configuration).
+- the [`shb.authelia` block](#blocks-authelia-usage-configuration).
 
 ```nix
 shb.immich = {
@@ -49,7 +49,7 @@ Secrets can be randomly generated with `nix run nixpkgs#openssl -- rand -hex 64`
 
 ### Certificates {#services-immich-certs}
 
-For Let's Encrypt certificates with the [`shb.ssl` block](blocks-ssl.html#usage), add:
+For Let's Encrypt certificates with the [`shb.ssl` block](#block-ssl-usage), add:
 
 ```nix
 {
@@ -88,7 +88,7 @@ The list of supported permissions is found in the [Immich documentation](https:/
 
 ### Backup {#services-immich-usage-backup}
 
-Backing up Immich using the [Restic block](blocks-restic.html) is done like so:
+Backing up Immich using the [Restic block](#blocks-restic) is done like so:
 
 ```nix
 {
@@ -113,7 +113,7 @@ The `config.shb.immich.backup` option provides what directories to backup.
 You can define any number of Restic instances to backup Immich multiple times.
 
 You will then need to configure more options like the `repository`,
-as explained in the [restic](blocks-restic.html) documentation.
+as explained in the [restic](#blocks-restic) documentation.
 
 ### Impermanence {#services-immich-impermanence}
 
@@ -129,7 +129,7 @@ To save the data folder in an impermanence setup, add:
 }
 ```
 
-Automated ZFS snapshots can be then configured thanks to the [sanoid](blocks-sanoid.html) block.
+Automated ZFS snapshots can be then configured thanks to the [sanoid](#blocks-sanoid) block.
 
 ```nix
 {
@@ -157,7 +157,7 @@ And those snapshots can be synced to another `zpool` with:
 
 ### Monitoring Dashboard {#services-immich-usage-monitoringdashboard}
 
-When enabling the [`shb.monitoring`](blocks-monitoring.html) module,
+When enabling the [`shb.monitoring`](#blocks-monitoring) module,
 an Immich specific dashboard is provisioned automatically.
 
 ![](./assets/dashboard_1_service.png)
@@ -169,10 +169,10 @@ an Immich specific dashboard is provisioned automatically.
 
 ### Application Dashboard {#services-immich-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#services-immich-options-shb.immich.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {

@@ -112,7 +112,7 @@ ssh -F ssh_config example
 <!--
 :::: {.note}
 This section corresponds to the `basic` section of the [Home Assistant
-manual](services-nextcloud.html#services-homeassistant-server-usage-basic).
+manual](#services-home-assistant-usage-configuration).
 ::::
 -->
 
@@ -142,7 +142,7 @@ And that's the end of the demo
 <!--
 :::: {.note}
 This section corresponds to the `ldap` section of the [Home Assistant
-manual](services-nextcloud.html#services-homeassistant-server-usage-ldap).
+manual](#services-home-assistant-usage-ldap).
 ::::
 -->
 

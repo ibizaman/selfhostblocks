@@ -141,9 +141,9 @@ otherwise evaluation can quickly break.
 more details and goes over how to deploy with [Colmena][], [nixos-rebuild][] and [deploy-rs][]
 and also how to handle secrets management with [SOPS][].
 
-[Colmena]: https://shb.skarabox.com/usage.html#usage-example-colmena
-[nixos-rebuild]: https://shb.skarabox.com/usage.html#usage-example-nixosrebuild
-[deploy-rs]: https://shb.skarabox.com/usage.html#usage-example-deployrs
+[Colmena]: https://shb.skarabox.com/usage.html#usage-examples-colmena
+[nixos-rebuild]: https://shb.skarabox.com/usage.html#usage-examples-nixosrebuild
+[deploy-rs]: https://shb.skarabox.com/usage.html#usage-examples-deploy-rs
 [SOPS]: https://shb.skarabox.com/usage.html#usage-secrets
 
 Then, to actually configure services, you can choose which one interests you in

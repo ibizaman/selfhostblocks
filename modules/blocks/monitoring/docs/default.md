@@ -17,7 +17,7 @@ This block sets up the monitoring stack for Self Host Blocks. It is composed of:
   - Registration is enabled through SSO.
 - Access through [subdomain](#blocks-monitoring-options-shb.monitoring.subdomain) using reverse proxy.
 - Access through [HTTPS](#blocks-monitoring-options-shb.monitoring.ssl) using reverse proxy.
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard. [Manual](#blocks-monitoring-usage-applicationdashboard)
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard. [Manual](#blocks-monitoring-usage-applicationdashboard)
 - Out of the box integration with [Scrutiny](https://github.com/AnalogJ/scrutiny) service for Hard Drives monitoring. [Manual](#blocks-monitoring-usage-scrutiny)
 
 ## Usage {#blocks-monitoring-usage}
@@ -26,10 +26,10 @@ This block sets up the monitoring stack for Self Host Blocks. It is composed of:
 
 The following snippet assumes a few blocks have been setup already:
 
-- the [secrets block](usage.html#usage-secrets) with SOPS,
-- the [`shb.ssl` block](blocks-ssl.html#usage),
-- the [`shb.lldap` block](blocks-lldap.html#blocks-lldap-global-setup).
-- the [`shb.authelia` block](blocks-authelia.html#blocks-sso-global-setup).
+- the [secrets block](#usage-secrets) with SOPS,
+- the [`shb.ssl` block](#block-ssl-usage),
+- the [`shb.lldap` block](#blocks-lldap-usage-configuration).
+- the [`shb.authelia` block](#blocks-authelia-usage-configuration).
 
 ```nix
 {
@@ -116,10 +116,10 @@ services.prometheus.retentionTime = "60d";
 
 ### Application Dashboard {#blocks-monitoring-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#blocks-monitoring-options-shb.monitoring.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {
@@ -139,7 +139,7 @@ Integration with the [Scrutiny](https://github.com/AnalogJ/scrutiny) service is 
 The web interface will be served under the [scrutiny.subdomain](#blocks-monitoring-options-shb.monitoring.scrutiny.subdomain) option.
 If you don't want the web interface, set the option to `null`.
 
-For integration with the [dashboard contract](contracts-dashboard.html):
+For integration with the [dashboard contract](#contract-dashboard):
 
 ```nix
 {
@@ -191,11 +191,11 @@ This dashboard is meant to be the first stop to understand why a service is perf
 
 ## Nextcloud Dashboard {#blocks-monitoring-nextcloud-dashboard}
 
-See [Nextcloud service](./services-nextcloud.html#services-nextcloudserver-dashboard) manual.
+See [Nextcloud service](#services-nextcloudserver-dashboard) manual.
 
 ## Deluge Dashboard {#blocks-monitoring-deluge-dashboard}
 
-This dashboard is used to monitor a [deluge](./services-deluge.html) instance.
+This dashboard is used to monitor a [deluge](#opt-shb.deluge.enable) instance.
 
 ![Deluge Dashboard Top Part](./assets/dashboards_Deluge_1.png)
 ![Deluge Dashboard Bottom Part](./assets/dashboards_Deluge_2.png)

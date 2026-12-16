@@ -87,19 +87,19 @@ To get started using SelfHostBlocks, the following snippet is enough:
 
 SelfHostBlocks provides its own patched nixpkgs, so you are required to use it
 otherwise evaluation can quickly break.
-[The usage section](https://shb.skarabox.com/usage.html) of the manual has
+[The usage section](#usage) of the manual has
 more details and goes over how to deploy with [Colmena][], [nixos-rebuild][] and [deploy-rs][]
 and also how to handle secrets management with [SOPS][].
 
-[Colmena]: https://shb.skarabox.com/usage.html#usage-example-colmena
-[nixos-rebuild]: https://shb.skarabox.com/usage.html#usage-example-nixosrebuild
-[deploy-rs]: https://shb.skarabox.com/usage.html#usage-example-deployrs
-[SOPS]: https://shb.skarabox.com/usage.html#usage-secrets
+[Colmena]: #usage-examples-colmena
+[nixos-rebuild]: #usage-examples-nixosrebuild
+[deploy-rs]: #usage-examples-deploy-rs
+[SOPS]: #usage-secrets
 
 Then, to actually configure services, you can choose which one interests you in
-the [services section](https://shb.skarabox.com/services.html) of the manual.
+the [services section](#services) of the manual.
 
-The [recipes section](https://shb.skarabox.com/recipes.html) of the manual shows some other common use cases.
+The [recipes section](#recipes) of the manual shows some other common use cases.
 
 Head over to the [matrix channel](https://matrix.to/#/#selfhostblocks:matrix.org)
 for any remaining question, or just to say hi :)
@@ -142,7 +142,7 @@ Also, the stack fits together nicely thanks to [contracts](#preface-contracts).
 
 ### Services {#preface-services}
 
-[Provided services](https://shb.skarabox.com/services.html) are:
+[Provided services](#services) are:
 
 - Nextcloud
 - Audiobookshelf
@@ -168,7 +168,7 @@ Some services do not have an entry yet in the manual.
 To know options for those, the only way for now
 is to go to the [All Options][] section of the manual.
 
-[All Options]: https://shb.skarabox.com/options.html
+[All Options]: #all-options
 
 ### Blocks {#preface-blocks}
 
@@ -192,7 +192,7 @@ which altogether provides a solid foundation for self-hosting services:
 Those blocks can be used with services
 not provided by SelfHostBlocks as shown [in the manual][common blocks].
 
-[common blocks]: https://shb.skarabox.com/blocks.html
+[common blocks]: #blocks
 
 The manual also provides documentation for each individual blocks.
 
@@ -281,7 +281,7 @@ Also, two videos exist of me presenting the topic,
 the first at [NixCon North America in spring of 2024][NixConNA2024]
 and the second at [NixCon in Berlin in fall of 2024][NixConBerlin2024].
 
-[contracts]: https://shb.skarabox.com/contracts.html
+[contracts]: #contracts
 [RFC]: https://github.com/NixOS/rfcs/pull/189
 [NixConNA2024]: https://www.youtube.com/watch?v=lw7PgphB9qM
 [NixConBerlin2024]: https://www.youtube.com/watch?v=CP0hR6w1csc
@@ -368,7 +368,7 @@ All issues and PRs are welcome:
 - Better patterns. See something weird in the code?
 
 For PRs, if they are substantial changes, please open an issue to
-discuss the details first. More details in [the contributing section](https://shb.skarabox.com/contributing.html)
+discuss the details first. More details in [the contributing section](#contributing)
 of the manual.
 
 Issues that are being worked on are labeled with the [in progress][] label.
