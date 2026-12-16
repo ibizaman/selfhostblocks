@@ -82,11 +82,10 @@ in
       type = attrs;
       default = { };
       description = ''
-        Navidrome configuration settings. These get written to the Navidrome 
-        configuration JSON.
+        Navidrome configuration settings.
+        These get written to the Navidrome configuration JSON.
 
-        See https://www.navidrome.org/docs/usage/configuration/options/ for 
-        available options.
+        See <https://www.navidrome.org/docs/usage/configuration/options/> for available options.
       '';
       example = {
         LogLevel = "DEBUG";
@@ -143,9 +142,7 @@ in
         For example, with a zfs dataset:
 
         ```
-        shb.zfs.datasets."navidrome" = {
-          poolName = "root";
-        } // config.shb.navidrome.mount;
+        shb.zfs.pools."root".datasets."navidrome" = config.shb.navidrome.mount;
         ```
       '';
       readOnly = true;

@@ -131,6 +131,10 @@ modules/services/karakeep/docs/default.md
 modules/services/mailserver/docs/default.md
 ```
 
+```{=include=} chapters html:into-file=//services-navidrome.html
+modules/services/navidrome/docs/default.md
+```
+
 ```{=include=} chapters html:into-file=//services-nextcloud.html
 modules/services/nextcloud-server/docs/default.md
 ```
@@ -145,8 +149,4 @@ modules/services/pinchflat/docs/default.md
 
 ```{=include=} chapters html:into-file=//services-vaultwarden.html
 modules/services/vaultwarden/docs/default.md
-```
-
-```{=include=} chapters html:into-file=//services-navidrome.html
-modules/services/navidrome/docs/default.md
 ```
