@@ -10,7 +10,7 @@ This NixOS module is a service that sets up a [Audiobookshelf](https://www.audio
 - Access through [subdomain](#services-audiobookshelf-options-shb.audiobookshelf.subdomain) using reverse proxy. [Manual](#services-audiobookshelf-usage-configuration).
 - Access through [HTTPS](#services-audiobookshelf-options-shb.audiobookshelf.ssl) using reverse proxy. [Manual](#services-audiobookshelf-usage-https).
 - Declarative [SSO](#services-audiobookshelf-options-shb.audiobookshelf.sso) configuration (Manual setup in app required). [Manual](#services-audiobookshelf-usage-sso).
-- [Backup](#services-audiobookshelf-options-shb.audiobookshelf.backup) through the [backup block](./blocks-backup.html). [Manual](#services-audiobookshelf-usage-backup).
+- [Backup](#services-audiobookshelf-options-shb.audiobookshelf.backup) through the [backup block](#contract-backup-providers). [Manual](#services-audiobookshelf-usage-backup).
 
 ## Usage {#services-audiobookshelf-usage}
 
@@ -28,8 +28,8 @@ Some manual setup in the app is required.
 We will use the [SSO block][] provided by Self Host Blocks.
 Assuming it [has been set already][SSO block setup], add the following configuration:
 
-[SSO block]: blocks-sso.html
-[SSO block setup]: blocks-sso.html#blocks-sso-global-setup
+[SSO block]: #blocks-authelia
+[SSO block setup]: #blocks-authelia-usage-configuration
 
 ```nix
 shb.audiobookshelf.sso = {

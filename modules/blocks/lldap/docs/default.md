@@ -9,7 +9,7 @@ across services.
 
 ## Features {#blocks-lldap-features}
 
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard. [Manual](#blocks-lldap-usage-applicationdashboard)
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard. [Manual](#blocks-lldap-usage-applicationdashboard)
 
 ## Usage {#blocks-lldap-usage}
 
@@ -33,14 +33,14 @@ shb.sops.secret."lldap/user_password".request = config.shb.lldap.ldapUserPasswor
 ```
 
 This assumes secrets are setup with SOPS
-as mentioned in [the secrets setup section](usage.html#usage-secrets) of the manual.
+as mentioned in [the secrets setup section](#usage-secrets) of the manual.
 
 ### SSL {#blocks-lldap-usage-ssl}
 
 Using SSL is an important security practice, like always.
 Using the [SSL block][], the configuration to add to the one above is:
 
-[SSL block]: blocks-ssl.html
+[SSL block]: #block-ssl
 
 ```nix
 shb.certs.certs.letsencrypt.${domain}.extraDomains = [
@@ -61,10 +61,10 @@ shb.lldap.restrictAccessIPRange = "192.168.50.0/24";
 
 ### Application Dashboard {#blocks-lldap-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#blocks-lldap-options-shb.lldap.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {
@@ -171,8 +171,8 @@ set [`shb.lldap.enforceUserMemberships`](#blocks-lldap-options-shb.lldap.enforce
 The password field assumes usage of the [sops block][] to provide secrets
 although any blocks providing the [secrets contract][] works too.
 
-[sops block]: blocks-sops.html
-[secrets contract]: contracts-secrets.html
+[sops block]: #blocks-sops
+[secrets contract]: #contract-secret
 
 The user is still editable through the UI.
 That being said, any change will be overwritten next time the configuration is applied.
@@ -197,7 +197,7 @@ to the systemd service `mitmdump-lldap.service`. Note the you won't
 see the query done using something like `ldapsearch` since those
 go through the [`LDAP` port](#blocks-lldap-options-shb.lldap.ldapPort).
 
-[shb.mitmdump]: ./blocks-mitmdump.html
+[shb.mitmdump]: #blocks-mitmdump
 
 ## Tests {#blocks-lldap-tests}
 

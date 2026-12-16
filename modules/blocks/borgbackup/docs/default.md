@@ -11,9 +11,9 @@ It is heavily based on the nixpkgs BorgBackup module.
 
 This block provides the following contracts:
 
-- [backup contract](contracts-backup.html) under the [`shb.borgbackup.instances`][instances] option.
+- [backup contract](#contract-backup) under the [`shb.borgbackup.instances`][instances] option.
   It is tested with [contract tests][backup contract tests].
-- [database backup contract](contracts-databasebackup.html) under the [`shb.borgbackup.databases`][databases] option.
+- [database backup contract](#contract-databasebackup) under the [`shb.borgbackup.databases`][databases] option.
   It is tested with [contract tests][database backup contract tests].
 
 [instances]: #blocks-borgbackup-options-shb.borgbackup.instances
@@ -29,8 +29,8 @@ a backup Systemd service and a [restore script](#blocks-borgbackup-maintenance) 
 The following examples assume usage of the [sops block][] to provide secrets
 although any blocks providing the [secrets contract][] works too.
 
-[sops block]: ./blocks-sops.html
-[secrets contract]: ./contracts-secrets.html
+[sops block]: #blocks-sops
+[secrets contract]: #contract-secret
 
 ### One folder backed up manually {#blocks-borgbackup-usage-provider-manual}
 
@@ -226,7 +226,7 @@ shb.test.backup.instances.all = backupcfg repos ["/var/lib/myfolder1" "/var/lib/
 ## Monitoring {#blocks-borgbackup-monitoring}
 
 A generic dashboard for all backup solutions is provided.
-See [Backups Dashboard and Alert](blocks-monitoring.html#blocks-monitoring-backup) section in the monitoring chapter.
+See [Backups Dashboard and Alert](#blocks-monitoring-backup) section in the monitoring chapter.
 
 ## Maintenance {#blocks-borgbackup-maintenance}
 

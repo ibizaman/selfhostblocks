@@ -93,7 +93,7 @@ Some are shown here and others please see in the [nginx](@REPO@/modules/blocks/n
 
 ### Virtual Host SSL Generator Contract Integration {#blocks-nginx-usage-ssl}
 
-This module integrates with the [SSL Generator Contract](./contracts-ssl.html)
+This module integrates with the [SSL Generator Contract](#contract-ssl)
 to setup HTTPs with the [`shb.nginx.vhosts.*.ssl`](#blocks-nginx-options-shb.nginx.vhosts._.ssl) option:
 
 ```nix
@@ -118,7 +118,7 @@ For services provided by SelfHostBlocks that do not handle [OIDC integration][OI
 this block can provide [forward authentication][] which still allows the service
 to still be protected by an SSO server.
 
-[OIDC]: blocks-authelia.html#blocks-authelia-shb-oidc
+[OIDC]: #blocks-authelia-shb-oidc
 
 The user could still be required to authenticate to the service itself,
 although some services can automatically users authorized by Authelia.
@@ -140,7 +140,7 @@ The SSO service responds with the username, group and more information about the
 This is then forwarded to the upstream application by Nginx.
 
 Note that _every_ request is authenticated this way with the SSO server
-so it involves more hops than a direct [OIDC integration](blocks-authelia.html#blocks-authelia-shb-oidc).
+so it involves more hops than a direct [OIDC integration](#blocks-authelia-shb-oidc).
 
 ```nix
 {

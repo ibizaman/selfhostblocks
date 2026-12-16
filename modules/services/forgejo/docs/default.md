@@ -16,8 +16,8 @@ LDAP and SSO integration as well as one local runner.
 - Declarative [local runner](#services-forgejo-options-shb.forgejo.localActionRunner) Configuration.
 - Access through [subdomain](#services-forgejo-options-shb.forgejo.subdomain) using reverse proxy. [Manual](#services-forgejo-usage-configuration).
 - Access through [HTTPS](#services-forgejo-options-shb.forgejo.ssl) using reverse proxy. [Manual](#services-forgejo-usage-configuration).
-- [Backup](#services-forgejo-options-shb.forgejo.sso) through the [backup block](./blocks-backup.html). [Manual](#services-forgejo-usage-backup).
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard. [Manual](#services-forgejo-usage-applicationdashboard)
+- [Backup](#services-forgejo-options-shb.forgejo.sso) through the [backup block](#contract-backup-providers). [Manual](#services-forgejo-usage-backup).
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard. [Manual](#services-forgejo-usage-applicationdashboard)
 
 ## Usage {#services-forgejo-usage}
 
@@ -59,7 +59,7 @@ respectively with the passwords `forgejo/admin/password`
 and `forgejo/user/password` from a SOPS file.
 
 This assumes secrets are setup with SOPS
-as mentioned in [the secrets setup section](usage.html#usage-secrets) of the manual.
+as mentioned in [the secrets setup section](#usage-secrets) of the manual.
 Secrets can be randomly generated with `nix run nixpkgs#openssl -- rand -hex 64`.
 
 ### Local Actions runner {#services-forgejo-usage-runner}
@@ -120,7 +120,7 @@ isolated from one another by containers or virtual machines.
 
    Save the encrypted file before closing the shell, then run `unset runner_token`.
    Keep the token out of Nix expressions and the Nix store. See the
-   [SOPS setup instructions](usage.html#usage-secrets) if needed.
+   [SOPS setup instructions](#usage-secrets) if needed.
 
 4. **Configure and enable the runner.** Replace the example UUID below with the
    UUID printed in step 2, and change `localActionRunner` from `false` to `true`:
@@ -211,7 +211,7 @@ We will build upon the [Initial Configuration](#services-forgejo-usage-configura
 so please follow that first.
 ::::
 
-If the `shb.ssl` block is used (see [manual](blocks-ssl.html#usage) on how to set it up),
+If the `shb.ssl` block is used (see [manual](#block-ssl-usage) on how to set it up),
 the instance will be reachable at `https://forgejo.example.com`.
 
 Here is an example with Let's Encrypt certificates, validated using the HTTP method:
@@ -245,8 +245,8 @@ so please follow that first.
 We will use the [LLDAP block][] provided by Self Host Blocks.
 Assuming it [has been set already][LLDAP block setup], add the following configuration:
 
-[LLDAP block]: blocks-lldap.html
-[LLDAP block setup]: blocks-lldap.html#blocks-lldap-global-setup
+[LLDAP block]: #blocks-lldap
+[LLDAP block setup]: #blocks-lldap-usage-configuration
 
 ```nix
 shb.forgejo.ldap = {
@@ -286,8 +286,8 @@ so please follow that first.
 We will use the [SSO block][] provided by Self Host Blocks.
 Assuming it [has been set already][SSO block setup], add the following configuration:
 
-[SSO block]: blocks-sso.html
-[SSO block setup]: blocks-sso.html#blocks-sso-global-setup
+[SSO block]: #blocks-authelia
+[SSO block setup]: #blocks-authelia-usage-configuration
 
 ```nix
 shb.forgejo.sso = {
@@ -335,7 +335,7 @@ Every hour, Forgejo takes a backup using the [built-in `dump` command](https://f
 This backup is ephemeral and should be moved in a permanent location.
 This can be accomplished using the following config.
 
-Backing up Forgejo using the [Restic block](blocks-restic.html) is done like so:
+Backing up Forgejo using the [Restic block](#blocks-restic) is done like so:
 
 ```nix
 shb.restic.instances."forgejo" = {
@@ -352,10 +352,10 @@ You can define any number of Restic instances to backup Forgejo multiple times.
 
 ### Application Dashboard {#services-forgejo-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#services-forgejo-options-shb.forgejo.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {

@@ -86,15 +86,15 @@ Or with another module `backupService_2`!
 
 ## Providers of the Backup Contract {#contract-backup-providers}
 
-- [Restic block](blocks-restic.html).
-- [Borgbackup block](blocks-borgbackup.html).
+- [Restic block](#blocks-restic).
+- [Borgbackup block](#blocks-borgbackup).
 
 ### Script {#contract-backup-providers-script}
 
 Every provider instance generates a script with the needed credentials embedded in it.
 
 The name of the script is derived from the name of the provider.
-For example with the [service `restic`](blocks-restic.html#blocks-restic-maintenance-restore), a backup instance
+For example with the [service `restic`](#blocks-restic-maintenance-restore), a backup instance
 `shb.restic.instances."myservice"` would create a script named
 `restic-backups-myservice`.
 
@@ -108,14 +108,14 @@ The available commands are:
 
 ## Requester Blocks and Services {#contract-backup-requesters}
 
-- [Audiobookshelf](services-audiobookshelf.html).
+- [Audiobookshelf](#opt-shb.audiobookshelf.backup).
 - <!-- [ -->Deluge<!--](services-deluge.html). --> (no manual yet)
 - <!-- [ -->Grocy<!--](services-grocy.html). --> (no manual yet)
 - <!-- [ -->Hledger<!--](services-hledger.html). --> (no manual yet)
 - <!-- [ -->Home Assistant<!--](services-home-assistant.html). --> (no manual yet)
 - <!-- [ -->Jellyfin<!--](services-jellyfin.html). --> (no manual yet)
 - <!-- [ -->LLDAP<!--](blocks-ldap.html). --> (no manual yet)
-- [Nextcloud](services-nextcloud.html#services-nextcloudserver-usage-backup).
-- [Vaultwarden](services-vaultwarden.html#services-vaultwarden-backup).
+- [Nextcloud](#services-nextcloudserver-usage-backup).
+- [Vaultwarden](#services-vaultwarden-backup).
 - <!-- [ -->*arr<!--](services-arr.html). --> (no manual yet)
-- [ZFS block](blocks-zfs.html#blocks-zfs-usage-backup-files).
+- [ZFS block](#blocks-zfs-usage-backup-files).

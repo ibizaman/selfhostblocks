@@ -34,9 +34,9 @@ It is based on the nixpkgs Nextcloud server and provides opinionated defaults.
 - Access through HTTPS using reverse proxy.
 - Forces PostgreSQL as the database.
 - Forces Redis as the cache and sets good defaults.
-- Backup of the [`shb.nextcloud.dataDir`][dataDir] through the [backup block](./blocks-backup.html).
-- [Monitoring Dashboard](#services-nextcloudserver-dashboard) for monitoring of reverse proxy, PHP-FPM, and database backups through the [monitoring block](./blocks-monitoring.html).
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard.
+- Backup of the [`shb.nextcloud.dataDir`][dataDir] through the [backup block](#contract-backup-providers).
+- [Monitoring Dashboard](#services-nextcloudserver-dashboard) for monitoring of reverse proxy, PHP-FPM, and database backups through the [monitoring block](#blocks-monitoring).
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard.
 - [Integration Tests](@REPO@/test/services/nextcloud.nix)
   - Tests system cron job is setup correctly.
   - Tests initial admin user and password are setup correctly.
@@ -48,7 +48,7 @@ It is based on the nixpkgs Nextcloud server and provides opinionated defaults.
 - Access to advanced options not exposed here thanks to how NixOS modules work.
 - Has a [demo](#services-nextcloudserver-demo).
 
-[dataDir]: ./services-nextcloud.html#services-nextcloudserver-options-shb.nextcloud.dataDir
+[dataDir]: #services-nextcloudserver-options-shb.nextcloud.dataDir
 
 ## Usage {#services-nextcloudserver-usage}
 
@@ -58,7 +58,7 @@ It is based on the nixpkgs Nextcloud server and provides opinionated defaults.
 
 :::: {.note}
 This section corresponds to the `basic` section of the [Nextcloud
-demo](demo-nextcloud-server.html#demo-nextcloud-deploy-basic).
+demo](#demo-nextcloud-deploy-basic).
 ::::
 
 Configuring Nextcloud to be accessible through Nginx reverse proxy
@@ -79,7 +79,7 @@ shb.nextcloud = {
 shb.sops.secret."nextcloud/adminpass".request = config.shb.nextcloud.adminPass.request;
 ```
 
-This assumes secrets are setup with SOPS as mentioned in [the secrets setup section](usage.html#usage-secrets) of the manual.
+This assumes secrets are setup with SOPS as mentioned in [the secrets setup section](#usage-secrets) of the manual.
 Secrets can be randomly generated with `nix run nixpkgs#openssl -- rand -hex 64`.
 
 Note though that Nextcloud will not be very happy to be accessed through HTTP,
@@ -97,7 +97,7 @@ To setup HTTPS, we will get our certificates from Let's Encrypt using the HTTP m
 This is the easiest way to get started and does not require you to programmatically 
 configure a DNS provider.
 
-Under the hood, we use the Self Host Block [SSL contract](./contracts-ssl.html).
+Under the hood, we use the Self Host Block [SSL contract](#contract-ssl).
 It allows the end user to choose how to generate the certificates.
 If you want other options to generate the certificate, follow the SSL contract link.
 
@@ -228,7 +228,7 @@ shb.nextcloud.mountPointServices = [ "var.mount" ];
 
 :::: {.note}
 This section corresponds to the `ldap` section of the [Nextcloud
-demo](demo-nextcloud-server.html#demo-nextcloud-deploy-ldap).
+demo](#demo-nextcloud-deploy-ldap).
 ::::
 
 We will build upon the [HTTP][] and [HTTPS][] sections,
@@ -237,8 +237,8 @@ so please read those first.
 We will use the [LLDAP block][] provided by Self Host Blocks.
 Assuming it [has been set already][LLDAP block setup], add the following configuration:
 
-[LLDAP block]: blocks-lldap.html
-[LLDAP block setup]: blocks-lldap.html#blocks-lldap-global-setup
+[LLDAP block]: #blocks-lldap
+[LLDAP block setup]: #blocks-lldap-usage-configuration
 
 ```nix
 shb.nextcloud.apps.ldap = {
@@ -279,7 +279,7 @@ This limitation does not exist with the [SSO integration](#services-nextcloudser
 
 :::: {.note}
 This section corresponds to the `sso` section of the [Nextcloud
-demo](demo-nextcloud-server.html#demo-nextcloud-deploy-sso).
+demo](#demo-nextcloud-deploy-sso).
 ::::
 
 We will build upon the [HTTP][], [HTTPS][] and [LDAP][] sections,
@@ -288,8 +288,8 @@ so please read those first.
 We will use the [SSO block][] provided by Self Host Blocks.
 Assuming it [has been set already][SSO block setup], add the following configuration:
 
-[SSO block]: blocks-sso.html
-[SSO block setup]: blocks-sso.html#blocks-sso-global-setup
+[SSO block]: #blocks-authelia
+[SSO block setup]: #blocks-authelia-usage-configuration
 
 ```nix
 shb.nextcloud.apps.sso = {
@@ -396,7 +396,7 @@ go to the provided [Grafana dashboard](#services-nextcloudserver-dashboard).
 
 ### Backup {#services-nextcloudserver-usage-backup}
 
-Backing up Nextcloud data files using the [Restic block](blocks-restic.html) is done like so:
+Backing up Nextcloud data files using the [Restic block](#blocks-restic) is done like so:
 
 ```nix
 shb.restic.instances."nextcloud" = {
@@ -428,10 +428,10 @@ This limitation will be lifted in the future.
 
 ### Application Dashboard {#services-nextcloudserver-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#services-nextcloudserver-options-shb.nextcloud.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {
@@ -584,11 +584,11 @@ The required dependencies are installed: `nodejs` and `nice`.
 
 ### Enable Monitoring {#services-nextcloudserver-server-usage-monitoring}
 
-Enable the [monitoring block](./blocks-monitoring.html).
+Enable the [monitoring block](#blocks-monitoring).
 A [Grafana dashboard][] for overall server performance will be created
 and the Nextcloud metrics will automatically appear there.
 
-[Grafana dashboard]: ./blocks-monitoring.html#blocks-monitoring-performance-dashboard
+[Grafana dashboard]: #blocks-monitoring-performance-dashboard
 
 ### Enable Tracing {#services-nextcloudserver-server-usage-tracing}
 
@@ -636,7 +636,7 @@ by issuing the command `nextcloud-occ config:system:delete instanceid`.
 
 ## Demo {#services-nextcloudserver-demo}
 
-Head over to the [Nextcloud demo](demo-nextcloud-server.html) for a demo that installs Nextcloud with or
+Head over to the [Nextcloud demo](#demo-nextcloud) for a demo that installs Nextcloud with or
 without LDAP integration on a VM with minimal manual steps.
 
 ## Monitoring Dashboard {#services-nextcloudserver-dashboard}
@@ -646,7 +646,7 @@ as long as the Nextcloud service is [enabled][]
 as well as the [monitoring block][].
 
 [enabled]: #services-nextcloudserver-options-shb.nextcloud.enable
-[monitoring block]: ./blocks-monitoring.html#blocks-monitoring-options-shb.monitoring.enable
+[monitoring block]: #blocks-monitoring-options-shb.monitoring.enable
 
 - The *General* section shows Nextcloud related services.
   This includes cronjobs, Redis and backup jobs.

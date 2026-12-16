@@ -23,8 +23,8 @@ and the latter is the `provider` of the contract - the one backing up files.
 The `backup contract` would then say which set of options the `requester` and `provider` modules
 must use to talk to each other.
 
-[Nextcloud service]: ./services-nextcloud.html
-[Restic service]: ./blocks-restic.html
+[Nextcloud service]: #services-nextcloudserver
+[Restic service]: #blocks-restic
 
 ## Provided contracts {#contracts-provided}
 
@@ -34,25 +34,25 @@ as possible, reducing the quite thick layer that it is now.
 
 Provided contracts are:
 
-- [SSL generator contract](contracts-ssl.html) to generate SSL certificates.
+- [SSL generator contract](#contract-ssl) to generate SSL certificates.
   Two providers are implemented: self-signed and Let's Encrypt.
 - [Backup contract][] to backup directories.
   Two providers are implemented: [BorgBackup][] and [Restic][].
-- [Database Backup contract](contracts-databasebackup.html) to backup database dumps.
+- [Database Backup contract](#contract-databasebackup) to backup database dumps.
   Two providers are implemented: [BorgBackup][] and [Restic][].
-- [Dataset Backup contract](contracts-datasetbackup.html) to backup ZFS datasets.
+- [Dataset Backup contract](#contract-dataset-backup) to backup ZFS datasets.
   One provider is implemented: [Sanoid][]
-- [Contract for Secrets](contracts-secret.html) to provide secrets that are deployed outside of the Nix store.
+- [Contract for Secrets](#contract-secret) to provide secrets that are deployed outside of the Nix store.
   One provider is implemented: [SOPS][].
-- [Dashboard contract](contracts-dashboard.html) to show services in a nice user-facing dashboard.
+- [Dashboard contract](#contract-dashboard) to show services in a nice user-facing dashboard.
   One provider is implemented: [Homepage][].
 
-[backup contract]: contracts-backup.html
-[borgbackup]: blocks-borgbackup.html
-[homepage]: services-homepage.html
-[restic]: blocks-restic.html
-[sanoid]: blocks-sanoid.html
-[sops]: blocks-sops.html
+[backup contract]: #contract-backup
+[borgbackup]: #blocks-borgbackup
+[homepage]: #services-homepage
+[restic]: #blocks-restic
+[sanoid]: #blocks-sanoid
+[sops]: #blocks-sops
 
 ```{=include=} chapters html:into-file=//contracts-ssl.html
 modules/contracts/ssl/docs/default.md
@@ -169,7 +169,7 @@ In this case, the options for the contract could look like so:
 
 _The full secret contract can be found [here][secret contract]._
 
-[secret contract]: ./contracts-secret.html
+[secret contract]: #contract-secret
 
 ```nix
 { lib, ... }:
@@ -444,10 +444,10 @@ It is composed of:
 - [a requester][],
 - [a provider][].
 
-[secret contract ref]: ./contracts-secret.html#contract-secret-options
+[secret contract ref]: #contract-secret-options
 [contract lib]: @REPO@/modules/contracts/default.nix
-[a requester]: ./blocks-sops.html#blocks-sops-options-shb.sops.secret
-[a provider]: ./services-nextcloud.html#services-nextcloudserver-options-shb.nextcloud.adminPass
+[a requester]: #blocks-sops-options-shb.sops.secret
+[a provider]: #services-nextcloudserver-options-shb.nextcloud.adminPass
 
 ## Contract Tests {#contracts-test}
 

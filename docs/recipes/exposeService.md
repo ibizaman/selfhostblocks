@@ -141,7 +141,7 @@ To save the data folder in an impermanence setup, add:
 
 ## Application Dashboard {#recipes-exposeService-applicationdashboard}
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {

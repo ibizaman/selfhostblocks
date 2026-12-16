@@ -21,8 +21,8 @@ It also enables taking snapshots on activation.
 
 - Creates ZFS dataset which is [optionally mounted](#blocks-zfs-options-shb.zfs.pools._name_.datasets._name_.path).
 - Sets permissions, [owner](#blocks-zfs-options-shb.zfs.pools._name_.datasets._name_.owner), [group](#blocks-zfs-options-shb.zfs.pools._name_.datasets._name_.group) and [ACL](#blocks-zfs-options-shb.zfs.pools._name_.datasets._name_.defaultACLs) on the mount point.
-- Backup of the files in the dataset [`shb.zfs.<name>.backup`][backup] through the [backup contract](./contracts-backup.html).
-- Backup of the dataset itself [`shb.zfs.<name>.datasetbackup`][datasetbackup] through the [dataset backup contract](./contracts-datasetbackup.html).
+- Backup of the files in the dataset [`shb.zfs.<name>.backup`][backup] through the [backup contract](#contract-backup).
+- Backup of the dataset itself [`shb.zfs.<name>.datasetbackup`][datasetbackup] through the [dataset backup contract](#contract-dataset-backup).
 - Take a snapshot [before activating or deploying][activationsnapshot] allowing a safe rollback.
 
 [backup]: #blocks-zfs-options-shb.zfs.pools._name_.datasets._name_.backup
@@ -59,7 +59,7 @@ shb.zfs.pools.root.datasets."syncthing" = {
 
 ### Backup dataset {#blocks-zfs-usage-backup-dataset}
 
-To backup the dataset directly, use the [dataset backup contract](contracts-datasetbackup.html).
+To backup the dataset directly, use the [dataset backup contract](#contract-dataset-backup).
 For example, with the sanoid module as the dataset backup contract provider:
 
 ```nix
@@ -75,11 +75,11 @@ For example, with the sanoid module as the dataset backup contract provider:
 }
 ```
 
-See the [Sanoid block](blocks-sanoid.html) for more examples.
+See the [Sanoid block](#blocks-sanoid) for more examples.
 
 ### Backup files {#blocks-zfs-usage-backup-files}
 
-To backup the files in the dataset, use the [file backup contract](contracts-backup.html).
+To backup the files in the dataset, use the [file backup contract](#contract-backup).
 For example, with the restic module as the file backup contract provider:
 
 ```nix
@@ -94,7 +94,7 @@ For example, with the restic module as the file backup contract provider:
 }
 ```
 
-See the [Restic block](blocks-restic.html) for more examples.
+See the [Restic block](#blocks-restic) for more examples.
 
 ### Snapshot before activation {#blocks-zfs-usage-snapshot-before-activation}
 

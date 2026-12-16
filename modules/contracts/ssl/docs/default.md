@@ -58,7 +58,7 @@ systemd.services.nginx = {
 
 ## Provided Implementations {#contract-ssl-impl-shb}
 
-Multiple implementation are provided out of the box at [SSL block](blocks-ssl.html).
+Multiple implementation are provided out of the box at [SSL block](#block-ssl).
 
 ## Custom Implementation {#contract-ssl-impl-custom}
 

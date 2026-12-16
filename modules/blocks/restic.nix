@@ -157,7 +157,7 @@ in
     };
 
     instances = mkOption {
-      description = "Files to backup following the [backup contract](./shb.contracts-backup.html).";
+      description = "Files to backup following the [backup contract](#contract-backup).";
       default = { };
       type = attrsOf (
         shb.contracts.backup.mkProvider (
@@ -195,7 +195,7 @@ in
     };
 
     databases = mkOption {
-      description = "Databases to backup following the [database backup contract](./shb.contracts-databasebackup.html).";
+      description = "Databases to backup following the [database backup contract](#contract-databasebackup).";
       default = { };
       type = attrsOf (
         shb.contracts.databasebackup.mkProvider (

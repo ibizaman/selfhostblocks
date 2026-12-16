@@ -14,8 +14,8 @@ LDAP and SSO integration.
 - Also declarative [LDAP](#services-home-assistant-options-shb.home-assistant.ldap) Configuration. [Manual](#services-home-assistant-usage-ldap).
 - Access through [subdomain](#services-home-assistant-options-shb.home-assistant.subdomain) using reverse proxy. [Manual](#services-home-assistant-usage-configuration).
 - Access through [HTTPS](#services-home-assistant-options-shb.home-assistant.ssl) using reverse proxy. [Manual](#services-home-assistant-usage-configuration).
-- [Backup](#services-home-assistant-options-shb.home-assistant.backup) through the [backup block](./blocks-backup.html). [Manual](#services-home-assistant-usage-backup).
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard. [Manual](#services-home-assistant-usage-applicationdashboard)
+- [Backup](#services-home-assistant-options-shb.home-assistant.backup) through the [backup block](#contract-backup-providers). [Manual](#services-home-assistant-usage-backup).
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard. [Manual](#services-home-assistant-usage-applicationdashboard)
 
 - Not yet: declarative SSO.
 
@@ -68,7 +68,7 @@ shb.sops.secret."home-assistant/time_zone".request = {
 ```
 
 This assumes secrets are setup with SOPS
-as mentioned in [the secrets setup section](usage.html#usage-secrets) of the manual.
+as mentioned in [the secrets setup section](#usage-secrets) of the manual.
 
 Any item in the `config` can be passed a secret, which means it will not appear
 in the `/nix/store` and instead be added to the config file out of band, here using sops.
@@ -84,7 +84,7 @@ We will build upon the [Initial Configuration](#services-home-assistant-usage-co
 so please follow that first.
 ::::
 
-If the `shb.ssl` block is used (see [manual](blocks-ssl.html#usage) on how to set it up),
+If the `shb.ssl` block is used (see [manual](#block-ssl-usage) on how to set it up),
 the instance will be reachable at `https://ha.example.com`.
 
 Here is an example with Let's Encrypt certificates, validated using the HTTP method.
@@ -119,8 +119,8 @@ so please follow that first.
 We will use the [LLDAP block][] provided by Self Host Blocks.
 Assuming it [has been set already][LLDAP block setup], add the following configuration:
 
-[LLDAP block]: blocks-lldap.html
-[LLDAP block setup]: blocks-lldap.html#blocks-lldap-global-setup
+[LLDAP block]: #blocks-lldap
+[LLDAP block setup]: #blocks-lldap-usage-configuration
 
 ```nix
 shb.home-assistant.ldap
@@ -164,7 +164,7 @@ This is not implemented yet. Any contributions ([issue #12](https://github.com/i
 
 ### Backup {#services-home-assistant-usage-backup}
 
-Backing up Home-Assistant using the [Restic block](blocks-restic.html) is done like so:
+Backing up Home-Assistant using the [Restic block](#blocks-restic) is done like so:
 
 ```nix
 shb.restic.instances."home-assistant" = {
@@ -180,14 +180,14 @@ The `config.shb.home-assistant.backup` option provides what directories to backu
 You can define any number of Restic instances to backup Home-Assistant multiple times.
 
 You will then need to configure more options like the `repository`,
-as explained in the [restic](blocks-restic.html) documentation.
+as explained in the [restic](#blocks-restic) documentation.
 
 ### Application Dashboard {#services-home-assistant-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#services-home-assistant-options-shb.home-assistant.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {
@@ -390,8 +390,8 @@ To add Music Assistant under the `ma.example.com` domain
 with two factor SSO authentication, use the following configuration.
 This assumes the [SSL][] and [SSO][] blocks are configured.
 
-[SSL]: blocks-ssl.html
-[SSO]: blocks-sso.html
+[SSL]: #block-ssl
+[SSO]: #blocks-authelia
 
 ```nix
 services.music-assistant = {

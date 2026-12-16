@@ -11,7 +11,7 @@ and has a nicer option for secrets.
 
 ## Features {#services-pinchflat-features}
 
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard. [Manual](#services-pinchflat-usage-applicationdashboard)
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard. [Manual](#services-pinchflat-usage-applicationdashboard)
 
 ## Usage {#services-pinchflat-usage}
 
@@ -19,10 +19,10 @@ and has a nicer option for secrets.
 
 The following snippet assumes a few blocks have been setup already:
 
-- the [secrets block](usage.html#usage-secrets) with SOPS,
-- the [`shb.ssl` block](blocks-ssl.html#usage),
-- the [`shb.lldap` block](blocks-lldap.html#blocks-lldap-global-setup).
-- the [`shb.authelia` block](blocks-authelia.html#blocks-sso-global-setup).
+- the [secrets block](#usage-secrets) with SOPS,
+- the [`shb.ssl` block](#block-ssl-usage),
+- the [`shb.lldap` block](#blocks-lldap-usage-configuration).
+- the [`shb.authelia` block](#blocks-authelia-usage-configuration).
 
 ```nix
 shb.pinchflat = {
@@ -58,7 +58,7 @@ The module now defaults to Pinchflat NGX. When migrating from original Pinchflat
 
 NGX upgrades the database before displaying its migration review. Take a consistent backup **before activating the new NixOS configuration**. A NixOS generation rollback alone does not undo database changes; restore the pre-migration application state before starting the old version. See the [upstream migration guide](https://github.com/TheBadFella/Pinchflat-NGX/wiki/Migrating-from-Pinchflat) and [rollback guidance](https://github.com/TheBadFella/Pinchflat-NGX/wiki/Upgrading-and-Rollback#roll-back).
 
-On ZFS installations, [SHB's snapshots before activation](blocks-zfs.html#blocks-zfs-options-shb.zfs.snapshotBeforeActivation.enable) can provide an additional recovery point. Ensure the configured snapshots include the dataset containing `/var/lib/pinchflat` and any relevant child datasets. Snapshots are non-recursive by default.
+On ZFS installations, [SHB's snapshots before activation](#blocks-zfs-options-shb.zfs.snapshotBeforeActivation.enable) can provide an additional recovery point. Ensure the configured snapshots include the dataset containing `/var/lib/pinchflat` and any relevant child datasets. Snapshots are non-recursive by default.
 
 1. Check that the existing installation is running original Pinchflat `2025.9.26` and has finished its database migrations. NGX [requires the original application's final schema](https://github.com/TheBadFella/Pinchflat-NGX/blob/b9e828a7402c38f3901ed34014cf8ec881c2f324/lib/pinchflat/legacy_migration.ex#L929-L942).
 2. Build the new NixOS configuration without activating it. Retain the previous NixOS generation for rollback.
@@ -94,7 +94,7 @@ Check `systemctl status pinchflat.service` and open the old application before r
 
 ### Backup {#services-pinchflat-usage-backup}
 
-Backing up Pinchflat using the [Restic block](blocks-restic.html) is done like so:
+Backing up Pinchflat using the [Restic block](#blocks-restic) is done like so:
 
 ```nix
 shb.restic.instances."pinchflat" = {
@@ -111,10 +111,10 @@ You can define any number of Restic instances to backup Pinchflat multiple times
 
 ### Application Dashboard {#services-pinchflat-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#services-pinchflat-options-shb.pinchflat.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {

@@ -14,7 +14,7 @@ Instructions on how to do so is given in the next section.
 
 ## Features {#services-firefly-iii-features}
 
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard. [Manual](#services-firefly-iii-usage-applicationdashboard)
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard. [Manual](#services-firefly-iii-usage-applicationdashboard)
 
 ## Usage {#services-firefly-iii-usage}
 
@@ -22,10 +22,10 @@ Instructions on how to do so is given in the next section.
 
 The following snippet assumes a few blocks have been setup already:
 
-- the [secrets block](usage.html#usage-secrets) with SOPS,
-- the [`shb.ssl` block](blocks-ssl.html#usage),
-- the [`shb.lldap` block](blocks-lldap.html#blocks-lldap-global-setup).
-- the [`shb.authelia` block](blocks-authelia.html#blocks-sso-global-setup).
+- the [secrets block](#usage-secrets) with SOPS,
+- the [`shb.ssl` block](#block-ssl-usage),
+- the [`shb.lldap` block](#blocks-lldap-usage-configuration).
+- the [`shb.authelia` block](#blocks-authelia-usage-configuration).
 
 ```nix
 shb.firefly-iii = {
@@ -81,7 +81,7 @@ you must first create a personal access token then fill that option and redeploy
 
 ### Backup {#services-firefly-iii-usage-backup}
 
-Backing up Firefly-iii using the [Restic block](blocks-restic.html) is done like so:
+Backing up Firefly-iii using the [Restic block](#blocks-restic) is done like so:
 
 ```nix
 shb.restic.instances."firefly-iii" = {
@@ -97,7 +97,7 @@ The `config.shb.firefly-iii.backup` option provides what directories to backup.
 You can define any number of Restic instances to backup Firefly-iii multiple times.
 
 You will then need to configure more options like the `repository`,
-as explained in the [restic](blocks-restic.html) documentation.
+as explained in the [restic](#blocks-restic) documentation.
 
 ### Certificates {#services-firefly-iii-certs}
 
@@ -135,10 +135,10 @@ shb.lldap.ensureUsers.USERNAME.groups = [
 
 ### Application Dashboard {#services-firefly-iii-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#services-firefly-iii-options-shb.firefly-iii.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {

@@ -92,9 +92,9 @@ Or with another module `databaseBackupService_2`!
 
 ## Providers of the Database Backup Contract {#contract-databasebackup-providers}
 
-- [Restic block](blocks-restic.html).
-- [Borgbackup block](blocks-borgbackup.html).
+- [Restic block](#blocks-restic).
+- [Borgbackup block](#blocks-borgbackup).
 
 ## Requester Blocks and Services {#contract-databasebackup-requesters}
 
-- [PostgreSQL](blocks-postgresql.html#blocks-postgresql-contract-databasebackup).
+- [PostgreSQL](#blocks-postgresql-contract-databasebackup).

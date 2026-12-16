@@ -641,5 +641,5 @@ One way to setup secrets management using `sops-nix`:
    shb.sops.secret."nextcloud/adminpass".request = config.shb.nextcloud.adminPass.request;
    shb.nextcloud.adminPass.result = config.shb.sops.secret."nextcloud/adminpass".result;
    ```
-   The above snippet uses the [secrets contract](./contracts-secret.html) and
-   [sops block](./blocks-sops.html) to ease the configuration.
+   The above snippet uses the [secrets contract](#contract-secret) and
+   [sops block](#blocks-sops) to ease the configuration.

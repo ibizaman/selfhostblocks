@@ -2,7 +2,7 @@
 
 Defined in [`/modules/blocks/open-webui.nix`](@REPO@/modules/blocks/open-webui.nix),
 found in the `selfhostblocks.nixosModules.open-webui` module.
-See [the manual](usage.html#usage-flake) for how to import the module in your code.
+See [the manual](#usage-flake) for how to import the module in your code.
 
 This service sets up [Open WebUI][] which provides a frontend to various LLMs.
 
@@ -20,8 +20,8 @@ This service sets up [Open WebUI][] which provides a frontend to various LLMs.
   - Correct error message for unauthorized user through custom patch.
 - Access through [subdomain](#services-open-webui-options-shb.open-webui.subdomain) using reverse proxy.
 - Access through [HTTPS](#services-open-webui-options-shb.open-webui.ssl) using reverse proxy.
-- [Backup](#services-open-webui-options-shb.open-webui.sso) through the [backup block](./blocks-backup.html).
-- Integration with the [dashboard contract](contracts-dashboard.html) for displaying user facing application in a dashboard. [Manual](#services-open-webui-usage-applicationdashboard)
+- [Backup](#services-open-webui-options-shb.open-webui.sso) through the [backup block](#contract-backup-providers).
+- Integration with the [dashboard contract](#contract-dashboard) for displaying user facing application in a dashboard. [Manual](#services-open-webui-usage-applicationdashboard)
 
 ## Usage {#services-open-webui-usage}
 
@@ -29,10 +29,10 @@ This service sets up [Open WebUI][] which provides a frontend to various LLMs.
 
 The following snippet assumes a few blocks have been setup already:
 
-- the [secrets block](usage.html#usage-secrets) with SOPS,
-- the [`shb.ssl` block](blocks-ssl.html#usage),
-- the [`shb.lldap` block](blocks-lldap.html#blocks-lldap-global-setup).
-- the [`shb.authelia` block](blocks-authelia.html#blocks-sso-global-setup).
+- the [secrets block](#usage-secrets) with SOPS,
+- the [`shb.ssl` block](#block-ssl-usage),
+- the [`shb.lldap` block](#blocks-lldap-usage-configuration).
+- the [`shb.authelia` block](#blocks-authelia-usage-configuration).
 
 ```nix
 {
@@ -68,10 +68,10 @@ LDAP groups are created automatically.
 
 ### Application Dashboard {#services-open-webui-usage-applicationdashboard}
 
-Integration with the [dashboard contract](contracts-dashboard.html) is provided
+Integration with the [dashboard contract](#contract-dashboard) is provided
 by the [dashboard option](#services-open-webui-options-shb.open-webui.dashboard).
 
-For example using the [Homepage](services-homepage.html) service:
+For example using the [Homepage](#services-homepage) service:
 
 ```nix
 {
@@ -122,7 +122,7 @@ Integrating with the ollama service is done with:
 
 ## Backup {#services-open-webui-usage-backup}
 
-Backing up Open-Webui using the [Restic block](blocks-restic.html) is done like so:
+Backing up Open-Webui using the [Restic block](#blocks-restic) is done like so:
 
 ```nix
 shb.restic.instances."open-webui" = {

@@ -9,7 +9,7 @@ Thanks to upstream nixpkgs, SHB supports several versions of PostgreSQL at a tim
 - Enabling TCP/IP login and also accepting password authentication from localhost with [`shb.postgresql.enableTCPIP`](#blocks-postgresql-options-shb.postgresql.enableTCPIP).
 - Enhance the `ensure*` upstream option by setting up a database's password from a password file with [`shb.postgresql.ensures`](#blocks-postgresql-options-shb.postgresql.ensures).
 - Debug logging with `auto_explain` and `pg_stat_statements` with [`shb.postgresql.debug`](#blocks-postgresql-options-shb.postgresql.debug).
-- Automatic backups using the [backup contracts](contracts-databasebackup.html) with [`shb.postgresql.databasebackup`](#blocks-postgresql-options-shb.postgresql.databasebackup).
+- Automatic backups using the [backup contracts](#contract-databasebackup) with [`shb.postgresql.databasebackup`](#blocks-postgresql-options-shb.postgresql.databasebackup).
 - Explicit PostgreSQL major-version selection with [`shb.postgresql.version`](#blocks-postgresql-options-shb.postgresql.version).
 
 ## Usage {#blocks-postgresql-usage}
@@ -103,7 +103,7 @@ you can remove the old database directory `/var/lib/postgresql/<old>`.
 
 ### Database Backup Requester Contracts {#blocks-postgresql-contract-databasebackup}
 
-This block can be backed up using the [database backup](contracts-databasebackup.html) contract.
+This block can be backed up using the [database backup](#contract-databasebackup) contract.
 
 Contract integration tests are defined in [`/test/contracts/databasebackup.nix`](@REPO@/test/contracts/databasebackup.nix).
 

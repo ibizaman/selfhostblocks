@@ -78,8 +78,8 @@ Or with another module `backupService_2`!
 
 ## Providers of the Backup Contract {#contract-datasetbackup-providers}
 
-- [Sanoid block](blocks-sanoid.html).
+- [Sanoid block](#blocks-sanoid).
 
 ## Requester Blocks and Services {#contract-datasetbackup-requesters}
 
-- [ZFS](blocks-zfs.html#blocks-zfs-backup).
+- [ZFS](#blocks-zfs-usage-backup-dataset).

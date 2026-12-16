@@ -2,7 +2,7 @@
 
 Defined in [`/modules/services/homepage.nix`](@REPO@/modules/services/homepage.nix),
 found in the `selfhostblocks.nixosModules.homepage` module.
-See [the manual](usage.html#usage-flake) for how to import the module in your code.
+See [the manual](#usage-flake) for how to import the module in your code.
 
 This service sets up [Homepage Dashboard][] which provides
 a highly customizable homepage Docker and service API integrations. 
@@ -23,12 +23,12 @@ a highly customizable homepage Docker and service API integrations.
 - Integration with [secrets contract][] to set the API key for a widget.
 
 [Homepage LDAP user group]: #services-homepage-options-shb.homepage.ldap.userGroup
-[Authelia block]: blocks-authelia.html
+[Authelia block]: #blocks-authelia
 [subdomain]: #services-open-webui-options-shb.open-webui.subdomain
 [HTTPS]: #services-open-webui-options-shb.open-webui.ssl
-[Nginx block]: blocks-nginx.html
-[SSL block]: blocks-ssl.html
-[secrets contract]: contracts-secret.html
+[Nginx block]: #blocks-nginx
+[SSL block]: #block-ssl
+[secrets contract]: #contract-secret
 
 ::: {.note}
 The service does not use state so no backup or impermanence integration is provided.
@@ -38,10 +38,10 @@ The service does not use state so no backup or impermanence integration is provi
 
 The following snippet assumes a few blocks have been setup already:
 
-- the [secrets block](usage.html#usage-secrets) with SOPS,
-- the [`shb.ssl` block](blocks-ssl.html#usage),
-- the [`shb.lldap` block](blocks-lldap.html#blocks-lldap-global-setup).
-- the [`shb.authelia` block](blocks-authelia.html#blocks-sso-global-setup).
+- the [secrets block](#usage-secrets) with SOPS,
+- the [`shb.ssl` block](#block-ssl-usage),
+- the [`shb.lldap` block](#blocks-lldap-usage-configuration).
+- the [`shb.authelia` block](#blocks-authelia-usage-configuration).
 
 ::: {.note}
 Part of the configuration is done through the `shb.homepage` option described here
