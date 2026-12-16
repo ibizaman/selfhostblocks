@@ -16,9 +16,24 @@ Template:
 
 # Upcoming Release
 
+# v0.12.0
+
+## Fixes
+
+- Fix `restic` impermanence path.
+- Apply environment to correct systemd services for `ssl` block.
+
 ## Other Changes
 
 - Remove `docs/redirects.json` and the `update-redirects` command.
+  It was more annoying than useful.
+- Update nixos-mailserver.
+
+Some work on contracts:
+
+- `mkRequester` and `mkProvider` return a submodule instead of an option list.
+- Reduce duplication of code when defining default values for contracts.
+- Do not depend on `pkgs` in contracts, only on `lib`.
 
 # v0.11.0
 
