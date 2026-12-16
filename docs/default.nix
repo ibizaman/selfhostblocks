@@ -188,10 +188,10 @@ stdenv.mkDerivation {
           ];
       in
       ''
-        substituteInPlace ./modules/${name}/docs/default.md \
-          --replace-fail \
-            '@OPTIONS_JSON@' \
-            ${individualModuleOptionsDocs optionRoot module}/share/doc/nixos/options.json
+        ${pkgs.python3.interpreter} ${./split-options.py} \
+          ./modules/${name}/docs/default.md \
+          ${individualModuleOptionsDocs optionRoot module}/share/doc/nixos/options.json \
+          ${lib.concatStringsSep "." optionRoot}
       ''
     ) modules
   )
