@@ -16,6 +16,13 @@ Template:
 
 # Upcoming Release
 
+# v0.12.1
+
+## Other Changes
+
+- Fix Navidrome documentation by evaluating snippets and adding missing sections.
+- Fix all internal links in documentation.
+
 # v0.12.0
 
 ## Fixes
