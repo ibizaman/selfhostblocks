@@ -21,10 +21,14 @@ in
           additionalEnvironment.TEST_ONLY_DNS_SETTING = "propagation-probe";
           adminEmail = "admin@example.com";
         };
-        # Exercise the real unit's environment without contacting an ACME server.
-        systemd.services.acme-order-renew-dns.script = lib.mkForce ''
-          test "$TEST_ONLY_DNS_SETTING" = propagation-probe
-        '';
+        systemd.services.acme-order-renew-dns = {
+          # The purpose of the mkForce requires override is to disable account creation
+          # so the test can check the provider environment without contacting Let's Encrypt.
+          requires = lib.mkForce [ ];
+          script = lib.mkForce ''
+            test "$TEST_ONLY_DNS_SETTING" = propagation-probe
+          '';
+        };
       };
 
     testScript = { nodes, ... }: ''
