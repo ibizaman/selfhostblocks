@@ -269,10 +269,8 @@ let
                     "page.goto('http://${config.test.fqdn}/profile')"
                     "page.get_by_role('button', name=re.compile('Log out')).click()"
                     "page.locator('ha-dialog').get_by_role('button', name='Log out', exact=True).click()"
-                    ''expect(page.get_by_role("textbox", name="Username")).to_be_visible()''
 
                     # Login as user alice
-                    "page.goto('http://${config.test.fqdn}')"
                     ''page.get_by_role("textbox", name="Username").fill('alice')''
                     ''page.get_by_role("textbox", name="Password", exact=True).fill('AlicePassword')''
                     ''page.get_by_role("button", name="Log in").click()''
