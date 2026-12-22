@@ -41,6 +41,13 @@ let
         '{${fields}, password: ($password | sub("\n+$"; ""))}'
     '';
 
+  # Whether the nixpkgs module itself sets the mode SHB overrides below.
+  upstreamSetsStateDirectoryMode = lib.any (
+    def:
+    lib.hasSuffix "/nixos/modules/services/web-apps/immich.nix" def.file
+    && (def.value.immich-server.serviceConfig or { }) ? StateDirectoryMode
+  ) options.systemd.services.definitionsWithLocations;
+
   # Generate Immich configuration file only for SHB-managed settings
   shbManagedSettings =
     lib.optionalAttrs (cfg.settings != { }) cfg.settings
@@ -861,6 +868,10 @@ in
           message = "SSL is enabled for Immich but no cert or key is provided.";
         }
         {
+          assertion = !upstreamSetsStateDirectoryMode;
+          message = "The nixpkgs Immich module now sets StateDirectoryMode, remove the systemd.services.immich-server.serviceConfig.StateDirectoryMode override from SHB's modules/services/immich.nix and this assertion. See https://github.com/NixOS/nixpkgs/pull/606070";
+        }
+        {
           assertion = cfg.sso.enable -> cfg.ssl != null;
           message = "To integrate SSO, SSL must be enabled, set the shb.immich.ssl option.";
         }
@@ -952,7 +963,7 @@ in
             '';
           };
 
-      # Match the tmpfiles rule above so systemd does not reset /var/lib/immich after a restart.
+      # Match the tmpfiles rule above until nixpkgs does, see upstreamSetsStateDirectoryMode.
       systemd.services.immich-server.serviceConfig.StateDirectoryMode = "0700";
 
       # We do it ourselves to add SUPERUSER role because immich needs it for restoring a backup.
