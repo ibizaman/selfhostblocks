@@ -16,6 +16,11 @@ Template:
 
 # Upcoming Release
 
+## New Features
+
+- Immich declarative API keys can be owned by another user than the initial admin with the
+  `shb.immich.declarativeApiKeys.<name>.passwordFile` option.
+
 ## Fixes
 
 - Immich API keys created with `shb.immich.declarativeApiKeys`, including the backup key, were

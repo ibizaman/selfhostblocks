@@ -86,6 +86,22 @@ The list of supported permissions is found in the [Immich documentation](https:/
 }
 ```
 
+Keys are created by the [initial admin](#services-immich-options-shb.immich.initialAdmin) by default.
+To create a key owned by another user, set their email and password.
+The user must already exist in Immich.
+
+```nix
+{
+  shb.immich.declarativeApiKeys.alice = {
+    email = "alice@example.com";
+    passwordFile.result = config.shb.sops.secret."immich/alice/password".result;
+    permissions = [ "asset.upload" ];
+  };
+  shb.sops.secret."immich/alice/password".request =
+    config.shb.immich.declarativeApiKeys.alice.passwordFile.request;
+}
+```
+
 ### Backup {#services-immich-usage-backup}
 
 Backing up Immich using the [Restic block](#blocks-restic) is done like so:

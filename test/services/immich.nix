@@ -8,6 +8,9 @@ let
   adminEmail = "admin@example.com";
   adminPassword = "immichadmin";
 
+  userEmail = "alice@example.com";
+  userPassword = "AlicePassword";
+
   commonTestScript = shb.test.mkScripts {
     hasSSL = { node, ... }: !(isNull node.config.shb.immich.ssl);
     waitForServices =
@@ -177,6 +180,24 @@ let
             ];
           }
         ];
+      };
+    };
+
+  apiKeyUser =
+    { config, ... }:
+    {
+      shb.immich.declarativeApiKeys.alice = {
+        email = userEmail;
+        passwordFile.result = config.shb.hardcodedsecret.userPassword.result;
+        permissions = [ "user.read" ];
+      };
+      shb.hardcodedsecret.userPassword = {
+        request = config.shb.immich.declarativeApiKeys.alice.passwordFile.request;
+        settings.content = userPassword;
+      };
+      test.secrets = {
+        values = [ userPassword ];
+        files = [ config.shb.immich.declarativeApiKeys.alice.path ];
       };
     };
 
@@ -401,6 +422,52 @@ in
             server.succeed("chmod 0644 ${keyPath}")
             server.succeed("systemctl restart immich-bootstrap-backupKey.service")
             server.succeed("[ \"$(stat -c %a ${keyPath})\" = 600 ]")
+      '';
+  };
+
+  apiKeyUser = shb.test.runNixOSTest {
+    name = "immich_apiKeyUser";
+
+    nodes.server = {
+      imports = [
+        basic
+        apiKeyUser
+      ];
+    };
+
+    testScript =
+      { nodes, ... }:
+      let
+        keyPath = nodes.server.shb.immich.declarativeApiKeys.alice.path;
+      in
+      ''
+        import json
+
+        start_all()
+        server.wait_for_unit("immich-server.service")
+        server.wait_for_open_port(${toString port})
+
+        def api(path, data=None, header=""):
+            cmd = f"curl --silent --fail-with-body 127.0.0.1:${toString port}/api{path} {header}"
+            if data is not None:
+                cmd += f" --json '{json.dumps(data)}'"
+            return json.loads(server.succeed(cmd))
+
+        with subtest("create user"):
+            token = api("/auth/login", {"email": "${adminEmail}", "password": "${adminPassword}"})["accessToken"]
+            api(
+                "/admin/users",
+                {"email": "${userEmail}", "name": "Alice", "password": "${userPassword}"},
+                f"-H 'x-immich-session-token: {token}'",
+            )
+
+        with subtest("api key belongs to the user"):
+            # Create the key now that the user exists, Immich users are not declarative.
+            server.succeed("systemctl restart immich-bootstrap-alice.service")
+            key = server.succeed("cat ${keyPath}").strip()
+            me = api("/users/me", header=f"-H 'x-api-key: {key}'")
+            if me["email"] != "${userEmail}":
+                raise Exception(f"API key belongs to {me['email']} instead of ${userEmail}")
       '';
   };
 
