@@ -27,6 +27,20 @@ let
 
   ssoFqdnWithPort =
     if isNull cfg.sso.port then cfg.sso.endpoint else "${cfg.sso.endpoint}:${toString cfg.sso.port}";
+
+  # Secrets go through stdin and file descriptors since program arguments are readable by any user.
+  apiKeyHeader = ''-H @<(printf 'x-api-key: %s\n' "$apiKey")'';
+  sessionTokenHeader = ''-H @<(printf 'x-immich-session-token: %s\n' "$accessToken")'';
+  adminCredentials =
+    fields:
+    lib.removeSuffix "\n" ''
+      jq -n \
+        --arg email ${lib.escapeShellArg cfg.initialAdmin.email} \
+        --arg name ${lib.escapeShellArg cfg.initialAdmin.name} \
+        --rawfile password "${cfg.initialAdmin.passwordFile.result.path}" \
+        '{${fields}, password: ($password | sub("\n+$"; ""))}'
+    '';
+
   # Generate Immich configuration file only for SHB-managed settings
   shbManagedSettings =
     lib.optionalAttrs (cfg.settings != { }) cfg.settings
@@ -426,7 +440,7 @@ in
             response_before="$( \
               curl --silent --fail-with-body -X GET "$endpoint/admin/database-backups" \
                  -H "Content-Type: application/json" \
-                 -H "x-api-key: $apiKey" \
+                 ${apiKeyHeader} \
             )"
 
             if ! echo "$response_before" | jq -e '.backups | type == "array"' >/dev/null; then
@@ -440,7 +454,7 @@ in
             echo "Triggering backup job"
             if ! curl --silent --fail-with-body -X POST "$endpoint/jobs" \
                  -H "Content-Type: application/json" \
-                 -H "x-api-key: $apiKey" \
+                 ${apiKeyHeader} \
                  --data "{\"name\":\"backup-database\"}"; then
               echo "Failed to trigger the backup job"
               exit 1
@@ -453,7 +467,7 @@ in
                 response_after="$( \
                   curl --silent --fail-with-body -X GET "$endpoint/admin/database-backups" \
                      -H "Content-Type: application/json" \
-                     -H "x-api-key: $apiKey" \
+                     ${apiKeyHeader} \
                 )"
 
                 if ! echo "$response_after" | jq -e '.backups | type == "array"' >/dev/null; then
@@ -516,7 +530,7 @@ in
             endpoint="127.0.0.1:${toString cfg.port}/api"
             curl --silent --fail-with-body -X DELETE $endpoint/admin/database-backups \
                -H "Content-Type: application/json" \
-               -H "x-api-key: $apiKey" \
+               ${apiKeyHeader} \
                --data "{\"backups\":[\"$filename\"]}"
           ''
         ];
@@ -549,7 +563,7 @@ in
 
             if ! curl --silent --fail-with-body -X POST $endpoint/admin/maintenance \
                    -H "Content-Type: application/json" \
-                   -H "x-api-key: $apiKey" \
+                   ${apiKeyHeader} \
                    -c "$cookieJar" \
                    --data "{\"action\":\"restore_database\",\"restoreBackupFilename\":\"$filename\"}" \
                    ; then
@@ -564,7 +578,7 @@ in
                 if response="$( \
                   curl --silent --fail-with-body -X GET "$endpoint/admin/maintenance/status" \
                      -H "Content-Type: application/json" \
-                     -H "x-api-key: $apiKey" \
+                     ${apiKeyHeader} \
                 )"; then
                     if echo "$response" | jq -e '.task == "error"' >/dev/null; then
                         echo "Database restore failed." >&2
@@ -583,7 +597,7 @@ in
 
             curl --silent --fail-with-body -X DELETE $endpoint/admin/database-backups \
                -H "Content-Type: application/json" \
-               -H "x-api-key: $apiKey" \
+               ${apiKeyHeader} \
                --data "{\"backups\":[\"$filename\"]}"
 
             if [ $success = false ]; then
@@ -911,7 +925,7 @@ in
       # Create basic directories for Immich
       systemd.tmpfiles.settings."10-shb-immich" = {
         "/var/lib/immich".d = {
-          mode = "0700";
+          mode = config.systemd.services.immich-server.serviceConfig.StateDirectoryMode;
           user = "immich";
           group = "immich";
         };
@@ -937,6 +951,9 @@ in
               ${configSetupScript}
             '';
           };
+
+      # Match the tmpfiles rule above so systemd does not reset /var/lib/immich after a restart.
+      systemd.services.immich-server.serviceConfig.StateDirectoryMode = "0700";
 
       # We do it ourselves to add SUPERUSER role because immich needs it for restoring a backup.
       services.immich.database.createDB = false;
@@ -1069,12 +1086,12 @@ in
               ];
               text = ''
                 echo "Creating or updating declarative admin user..."
-                password="$(cat "${cfg.initialAdmin.passwordFile.result.path}")"
                 isInitialized="$(curl 127.0.0.1:${toString cfg.port}/api/server/config | jq .isInitialized)"
                 if [ "$isInitialized" = "false" ]; then
-                    curl -X POST 127.0.0.1:${toString cfg.port}/api/auth/admin-sign-up \
+                    ${adminCredentials "email: $email, name: $name"} \
+                    | curl -X POST 127.0.0.1:${toString cfg.port}/api/auth/admin-sign-up \
                          -H "Content-Type: application/json" \
-                         --data "{\"email\":\"${cfg.initialAdmin.email}\",\"name\":\"${cfg.initialAdmin.name}\",\"password\":\"$password\"}"
+                         --data @-
                     echo "Admin user created successfully."
                 else
                     echo "Admin user exists already, nothing to do."
@@ -1090,20 +1107,20 @@ in
               ];
               text = ''
                 echo "Skipping onboarding..."
-                password="$(cat "${cfg.initialAdmin.passwordFile.result.path}")"
                 isOnboarded="$(curl 127.0.0.1:${toString cfg.port}/api/server/config | jq .isOnboarded)"
                 if [ "$isOnboarded" = "false" ]; then
-                    accessToken="$(curl -X POST 127.0.0.1:${toString cfg.port}/api/auth/login \
+                    accessToken="$(${adminCredentials "email: $email"} \
+                         | curl -X POST 127.0.0.1:${toString cfg.port}/api/auth/login \
                          -H "Content-Type: application/json" \
-                         --data "{\"email\":\"${cfg.initialAdmin.email}\",\"password\":\"$password\"}" \
+                         --data @- \
                          | jq -r .accessToken)"
                     curl -X PUT 127.0.0.1:${toString cfg.port}/api/users/me/onboarding \
                          -H "Content-Type: application/json" \
-                         -H "x-immich-session-token: $accessToken" \
+                         ${sessionTokenHeader} \
                          --data "{\"isOnboarded\":true}"
                     curl -X POST 127.0.0.1:${toString cfg.port}/api/system-metadata/admin-onboarding \
                          -H "Content-Type: application/json" \
-                         -H "x-immich-session-token: $accessToken" \
+                         ${sessionTokenHeader} \
                          --data "{\"isOnboarded\":true}"
                     echo "Onboarding skipped successfully."
                 else
@@ -1213,6 +1230,8 @@ in
                 RemainAfterExit = true;
                 User = "immich";
                 Group = "immich";
+                # The API key must only be readable by the immich user.
+                UMask = "0077";
               };
               path = [
                 pkgs.coreutils
@@ -1225,19 +1244,20 @@ in
                 token_file="${cfg'.path}"
 
                 if [ -s "$token_file" ]; then
+                  # Fix keys written world-readable by previous versions.
+                  chmod 0600 "$token_file"
                   exit 0
                 fi
 
-                password="$(cat "${cfg.initialAdmin.passwordFile.result.path}")"
-
-                response="$(curl --silent --fail-with-body -X POST 127.0.0.1:${toString cfg.port}/api/auth/login \
+                response="$(${adminCredentials "email: $email"} \
+                     | curl --silent --fail-with-body -X POST 127.0.0.1:${toString cfg.port}/api/auth/login \
                      -H "Content-Type: application/json" \
-                     --data "{\"email\":\"${cfg.initialAdmin.email}\",\"password\":\"$password\"}")"
+                     --data @-)"
                 accessToken="$(echo "$response" | jq -r .accessToken)" || { echo "response=$response"; exit 1; }
 
                 response="$(curl --silent --fail-with-body -X POST 127.0.0.1:${toString cfg.port}/api/api-keys \
                      -H "Content-Type: application/json" \
-                     -H "x-immich-session-token: $accessToken" \
+                     ${sessionTokenHeader} \
                      --data '${builtins.toJSON { inherit (cfg') name permissions; }}')"
                 apiKey="$(echo "$response" | jq -r .secret)" || { echo "response=$response"; exit 1; }
 

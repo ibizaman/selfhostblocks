@@ -1,6 +1,13 @@
 { pkgs, lib }:
 let
-  inherit (lib) hasAttr mkOption optionalString;
+  inherit (lib)
+    attrByPath
+    concatStrings
+    hasAttr
+    mapAttrsToList
+    mkOption
+    optionalString
+    ;
   inherit (lib.types)
     bool
     enum
@@ -274,6 +281,47 @@ let
       indent = "    ";
     in
     builtins.replaceStrings [ "\n" ] [ "\n${indent}" ] value;
+
+  hasSecrets = secrets: secrets != null && (secrets.values != [ ] || secrets.files != [ ]);
+
+  # Appended to every test, see the test.secrets option.
+  secretsCheckScript =
+    nodes:
+    let
+      checks = mapAttrsToList (
+        name: node:
+        let
+          secrets = attrByPath [ "test" "secrets" ] null node;
+        in
+        optionalString (hasSecrets secrets) ''
+          with subtest("no secret is passed as a program argument on ${name}"):
+              assert_no_secrets_in_argv(${name}, ${builtins.toJSON secrets.values}, ${builtins.toJSON secrets.files})
+        ''
+      ) nodes;
+    in
+    optionalString (concatStrings checks != "") (
+      ''
+        def assert_no_secrets_in_argv(machine, values, files):
+            secrets = values + [machine.succeed(f"cat {f}").strip() for f in files]
+            code, execs = machine.execute("${pkgs.audit}/bin/ausearch --input-logs --interpret --message EXECVE")
+            if code != 0 or not execs.strip():
+                raise Exception(f"No program execution was recorded by the audit log, cannot check secrets:\n{execs}")
+            for secret in secrets:
+                if secret and secret in execs:
+                    lines = [l for l in execs.splitlines() if secret in l]
+                    raise Exception(f"Secret {secret!r} was passed as a program argument, readable by any user in /proc/<pid>/cmdline:\n" + "\n".join(lines))
+      ''
+      + concatStrings checks
+    );
+
+  withSecretsCheck =
+    testScript:
+    if lib.isFunction testScript then
+      lib.setFunctionArgs (args: testScript args + secretsCheckScript args.nodes) (
+        lib.functionArgs testScript // { nodes = false; }
+      )
+    else
+      { nodes, ... }: testScript + secretsCheckScript nodes;
 in
 {
   inherit baseImports accessScript;
@@ -285,6 +333,9 @@ in
         interactive.sshBackdoor.enable = true;
       }
       // args
+      // lib.optionalAttrs (args ? testScript) {
+        testScript = withSecretsCheck args.testScript;
+      }
     );
 
   mkScripts = args: {
@@ -323,30 +374,70 @@ in
           readOnly = true;
           default = "${config.test.proto}://${config.test.fqdn}";
         };
+        secrets = mkOption {
+          description = ''
+            Secrets that must never be passed as a program argument
+            since any local user can read them in /proc/<pid>/cmdline.
+
+            Every program started on this node is recorded with the audit framework
+            and the test fails at the end if one of these secrets appeared in its arguments.
+            Commands run by the test script itself are not recorded.
+          '';
+          default = { };
+          type = submodule {
+            options = {
+              values = mkOption {
+                description = "Secret values.";
+                type = listOf str;
+                default = [ ];
+              };
+              files = mkOption {
+                description = "Files whose content is a secret, read at the end of the test.";
+                type = listOf str;
+                default = [ ];
+              };
+            };
+          };
+        };
       };
       imports = [
         baseImports
         ../modules/blocks/hardcodedsecret.nix
         ../modules/blocks/nginx.nix
       ];
-      config = {
-        # HTTP(s) server port.
-        networking.firewall.allowedTCPPorts = [
-          80
-          443
-        ];
-        shb.nginx.insecureAccessLogWithRequestBody = true;
-
-        # Tests that enable PostgreSQL use an explicit, stable major version.
-        shb.postgresql.version = 18;
-
-        networking.hosts = {
-          "192.168.1.2" = [
-            config.test.fqdn
-            "auth.${config.test.domain}"
+      config = lib.mkMerge [
+        (lib.mkIf (hasSecrets config.test.secrets) {
+          security.auditd.enable = true;
+          security.audit = {
+            # Only record programs not started by the test script, see below.
+            rules = [ "-a exit,always -F arch=b64 -S execve -F auid=unset" ];
+            backlogLimit = 8192;
+          };
+          # Commands run by the test script descend from the backdoor shell.
+          # Giving it a login uid excludes them from the audit rule above.
+          systemd.services.backdoor.script = lib.mkBefore ''
+            echo 0 > /proc/self/loginuid || echo "Could not set the login uid, test commands will be audited too." >&2
+          '';
+        })
+        {
+          # HTTP(s) server port.
+          networking.firewall.allowedTCPPorts = [
+            80
+            443
           ];
-        };
-      };
+          shb.nginx.insecureAccessLogWithRequestBody = true;
+
+          # Tests that enable PostgreSQL use an explicit, stable major version.
+          shb.postgresql.version = 18;
+
+          networking.hosts = {
+            "192.168.1.2" = [
+              config.test.fqdn
+              "auth.${config.test.domain}"
+            ];
+          };
+        }
+      ];
     };
 
   clientLoginModule =
