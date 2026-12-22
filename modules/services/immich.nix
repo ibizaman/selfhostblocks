@@ -31,15 +31,27 @@ let
   # Secrets go through stdin and file descriptors since program arguments are readable by any user.
   apiKeyHeader = ''-H @<(printf 'x-api-key: %s\n' "$apiKey")'';
   sessionTokenHeader = ''-H @<(printf 'x-immich-session-token: %s\n' "$accessToken")'';
-  adminCredentials =
+  credentials =
+    {
+      email,
+      name ? "",
+      passwordFile,
+    }:
     fields:
     lib.removeSuffix "\n" ''
       jq -n \
-        --arg email ${lib.escapeShellArg cfg.initialAdmin.email} \
-        --arg name ${lib.escapeShellArg cfg.initialAdmin.name} \
-        --rawfile password "${cfg.initialAdmin.passwordFile.result.path}" \
+        --arg email ${lib.escapeShellArg email} \
+        --arg name ${lib.escapeShellArg name} \
+        --rawfile password "${passwordFile}" \
         '{${fields}, password: ($password | sub("\n+$"; ""))}'
     '';
+  adminCredentials = credentials {
+    inherit (cfg.initialAdmin) email name;
+    passwordFile = cfg.initialAdmin.passwordFile.result.path;
+  };
+
+  # Keys created by logging in as the initial admin.
+  adminApiKeys = lib.filterAttrs (_: key: key.passwordFile == null) cfg.declarativeApiKeys;
 
   # Whether the nixpkgs module itself sets the mode SHB overrides below.
   upstreamSetsStateDirectoryMode = lib.any (
@@ -334,10 +346,25 @@ in
                   Email of the owner of the key. No attempt is made to verify if this user exists on Immich
                   and the generation will fail in that case.
 
-                  Defaults to the initial admin.
+                  Defaults to the initial admin. To create the key for another user, also set `passwordFile`.
                 '';
                 default = cfg.initialAdmin.email;
                 defaultText = "shb.immich.initialAdmin.email";
+              };
+              passwordFile = mkOption {
+                description = ''
+                  Password of the owner of the key, used to log in as them and create the key.
+
+                  If null, the key is created by the initial admin.
+                '';
+                type = nullOr (
+                  shb.contracts.secret.mkRequester {
+                    mode = "0400";
+                    owner = "immich";
+                    restartUnits = [ "immich-bootstrap-${name}.service" ];
+                  }
+                );
+                default = null;
               };
               permissions = mkOption {
                 description = ''
@@ -880,12 +907,22 @@ in
           message = "To skip onboarding, the admin user must be set declaratively, set shb.immich.initialAdmin option.";
         }
         {
-          assertion = cfg.declarativeApiKeys != { } -> cfg.initialAdmin != null;
+          assertion = adminApiKeys != { } -> cfg.initialAdmin != null;
           message = ''
-            To let the SHB immich module manage the declarative api keys, the admin user must be set declaratively, set the shb.immich.initialAdmin.* options.
+            To let the SHB immich module manage the declarative api keys without a passwordFile,
+            the admin user must be set declaratively, set the shb.immich.initialAdmin.* options.
 
             If Immich has already been started from a previous deploy and you see this message for the first time, the recommended fix is
             to set the shb.immich.initialAdmin.* options to match the current admin email and password.
+          '';
+        }
+        {
+          assertion =
+            cfg.initialAdmin != null
+            -> lib.all (key: key.email == cfg.initialAdmin.email) (lib.attrValues adminApiKeys);
+          message = ''
+            Declarative api keys without a passwordFile are created by the initial admin,
+            set shb.immich.declarativeApiKeys.<name>.passwordFile for keys owned by another user.
           '';
         }
       ];
@@ -1230,6 +1267,16 @@ in
         let
           mkService =
             name: cfg':
+            let
+              ownerCredentials = credentials {
+                inherit (cfg') email;
+                passwordFile =
+                  if cfg'.passwordFile != null then
+                    cfg'.passwordFile.result.path
+                  else
+                    cfg.initialAdmin.passwordFile.result.path;
+              };
+            in
             nameValuePair "immich-bootstrap-${name}" {
               description = "Bootstrap the Immich ${cfg'.name} API key";
               wantedBy = [ "multi-user.target" ];
@@ -1260,7 +1307,7 @@ in
                   exit 0
                 fi
 
-                response="$(${adminCredentials "email: $email"} \
+                response="$(${ownerCredentials "email: $email"} \
                      | curl --silent --fail-with-body -X POST 127.0.0.1:${toString cfg.port}/api/auth/login \
                      -H "Content-Type: application/json" \
                      --data @-)"
