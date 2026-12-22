@@ -16,6 +16,19 @@ Template:
 
 # Upcoming Release
 
+## Fixes
+
+- Immich API keys created with `shb.immich.declarativeApiKeys`, including the backup key, were
+  readable by any local user. Existing key files are fixed on the next start of their
+  `immich-bootstrap-<name>` service. **You should rotate those keys**: delete them in Immich, delete
+  the key file and restart the corresponding `immich-bootstrap-<name>` service.
+- SHB's Immich scripts made the initial admin password, session tokens and API keys briefly
+  readable by any local user.
+
+## Other Changes
+
+- Test framework can now check for leaked secrets with the `test.secrets` option.
+
 # v0.12.1
 
 ## Other Changes

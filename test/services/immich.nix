@@ -113,6 +113,12 @@ let
 
       test = {
         subdomain = "i";
+        secrets.values = [
+          adminPassword
+          # Headers carrying an access token or an api key.
+          "x-immich-session-token:"
+          "x-api-key:"
+        ];
       };
 
       shb.immich = {
@@ -365,13 +371,37 @@ in
           {
             shb.immich.declarativeApiKeys.backupKey.permissions = config.shb.immich.backupApiKey.permissions;
             shb.immich.backupApiKey.contract.result.path = config.shb.immich.declarativeApiKeys.backupKey.path;
+            test.secrets.files = [ config.shb.immich.declarativeApiKeys.backupKey.path ];
           }
         ];
       };
 
     nodes.client = { };
 
-    testScript = commonTestScript.fullBackup;
+    testScript =
+      args@{ nodes, ... }:
+      let
+        keyPath = nodes.server.shb.immich.declarativeApiKeys.backupKey.path;
+      in
+      (commonTestScript.fullBackup args)
+      + ''
+
+        with subtest("api key file permissions"):
+            server.wait_for_unit("immich-bootstrap-backupKey.service")
+            print(server.succeed("stat -c '%a %U:%G %n' /var/lib/immich ${keyPath}"))
+            server.succeed("[ \"$(stat -c %a /var/lib/immich)\" = 700 ]")
+            server.succeed("[ \"$(stat -c %a ${keyPath})\" = 600 ]")
+            server.fail("runuser -u nobody -- cat ${keyPath}")
+
+        with subtest("state directory stays 0700 across immich-server restarts"):
+            server.succeed("systemctl restart immich-server.service")
+            server.succeed("[ \"$(stat -c %a /var/lib/immich)\" = 700 ]")
+
+        with subtest("world-readable key from older versions is fixed"):
+            server.succeed("chmod 0644 ${keyPath}")
+            server.succeed("systemctl restart immich-bootstrap-backupKey.service")
+            server.succeed("[ \"$(stat -c %a ${keyPath})\" = 600 ]")
+      '';
   };
 
   sso = shb.test.runNixOSTest {
