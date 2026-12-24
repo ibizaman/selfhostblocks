@@ -345,10 +345,10 @@ as I make all blocks and services use the contracts.
 
 Upstreaming changes is also on the roadmap.
 
-Check the [issues][] and the [milestones]() to see planned work.
+Check the [issues][] and the [milestones][] to see planned work.
 Feel free to add more or to contribute!
 
-[issues]: (https://github.com/ibizaman/selfhostblocks/issues)
+[issues]: https://github.com/ibizaman/selfhostblocks/issues
 [milestones]: https://github.com/ibizaman/selfhostblocks/milestones
 
 All blocks and services have NixOS tests.

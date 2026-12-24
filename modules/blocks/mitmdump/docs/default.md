@@ -5,8 +5,8 @@ Defined in [`/modules/blocks/mitmdump.nix`](@REPO@/modules/blocks/mitmdump.nix).
 This block sets up an [Mitmdump][] service in [reverse proxy][] mode.
 In other words, you can put this block between a client and a server to inspect all the network traffic.
 
-[Mitmdump]: https://plattner.me/mp-docs/#mitmdump
-[reverse proxy]: https://plattner.me/mp-docs/concepts-modes/#reverse-proxy
+[Mitmdump]: https://docs.mitmproxy.org/stable/#mitmdump
+[reverse proxy]: https://docs.mitmproxy.org/stable/concepts/modes/#reverse-proxy
 
 Multiple instances of mitmdump all listening on different ports
 and proxying to different upstream servers can be created.
@@ -64,7 +64,7 @@ extraArgs = [
 
 The default `flow_details` is 1. See the [manual][] for more explanations on the option.
 
-[manual]: (https://docs.mitmproxy.org/stable/concepts/options/#flow_detail)
+[manual]: https://docs.mitmproxy.org/stable/concepts/options/#flow_detail
 
 This will change the verbosity for all requests and responses.
 If you need more fine grained logging, configure instead the [Logger Addon][].
