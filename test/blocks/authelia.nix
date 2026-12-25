@@ -159,6 +159,13 @@ in
             machine.wait_for_unit("authelia-auth.machine.com.target")
             machine.wait_for_open_port(9091)
 
+            with subtest("failed login returns an API error instead of the portal page"):
+                response = machine.succeed(
+                    "curl -sS --json '{}' -w '\\n%{http_code}' https://auth.machine.com/api/firstfactor"
+                )
+                body, status = response.rsplit("\n", 1)
+                assert status == "401" and json.loads(body)["status"] == "KO", response
+
             endpoints = json.loads(machine.succeed("curl -s https://auth.machine.com/.well-known/openid-configuration"))
             auth_endpoint = endpoints['authorization_endpoint']
             print(f"auth_endpoint: {auth_endpoint}")
