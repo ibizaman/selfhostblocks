@@ -19,6 +19,31 @@ let
   inherit (lib) hasPrefix;
 
   listenPort = if cfg.debug then 9090 else 9091;
+
+  # Taken from https://github.com/authelia/authelia/issues/178
+  # TODO: merge with config from https://matwick.ca/authelia-nginx-sso/
+  portalProxy = ''
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options nosniff;
+    add_header X-Frame-Options "SAMEORIGIN";
+    add_header X-XSS-Protection "1; mode=block";
+    add_header X-Robots-Tag "noindex, nofollow, nosnippet, noarchive";
+    add_header X-Download-Options noopen;
+    add_header X-Permitted-Cross-Domain-Policies none;
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Forwarded-Uri $request_uri;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_cache_bypass $http_upgrade;
+
+    proxy_pass http://127.0.0.1:9091;
+  '';
 in
 {
   imports = [
@@ -586,35 +611,19 @@ in
       forceSSL = !(isNull cfg.ssl);
       sslCertificate = lib.mkIf (!(isNull cfg.ssl)) cfg.ssl.paths.cert;
       sslCertificateKey = lib.mkIf (!(isNull cfg.ssl)) cfg.ssl.paths.key;
-      # Taken from https://github.com/authelia/authelia/issues/178
-      # TODO: merge with config from https://matwick.ca/authelia-nginx-sso/
-      locations."/".extraConfig = ''
-        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
-        add_header X-Content-Type-Options nosniff;
-        add_header X-Frame-Options "SAMEORIGIN";
-        add_header X-XSS-Protection "1; mode=block";
-        add_header X-Robots-Tag "noindex, nofollow, nosnippet, noarchive";
-        add_header X-Download-Options noopen;
-        add_header X-Permitted-Cross-Domain-Policies none;
 
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-Host $http_host;
-        proxy_set_header X-Forwarded-Uri $request_uri;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_cache_bypass $http_upgrade;
-
-        proxy_pass http://127.0.0.1:9091;
-        proxy_intercept_errors on;
-        if ($request_method !~ ^(POST)$){
-            error_page 401 = /error/401;
-            error_page 403 = /error/403;
-            error_page 404 = /error/404;
+      # Preserve POST bodies and API errors. Only other methods use the portal's error pages.
+      locations."@authelia_post".extraConfig = portalProxy;
+      locations."/".extraConfig = portalProxy + ''
+        error_page 418 = @authelia_post;
+        if ($request_method = POST) {
+            return 418;
         }
+
+        proxy_intercept_errors on;
+        error_page 401 = /error/401;
+        error_page 403 = /error/403;
+        error_page 404 = /error/404;
       '';
 
       locations."/api/verify".extraConfig = ''
@@ -626,7 +635,7 @@ in
         add_header X-Download-Options noopen;
         add_header X-Permitted-Cross-Domain-Policies none;
 
-        proxy_set_header Host $http_x_forwarded_host;
+        proxy_set_header Host $host;
         proxy_pass http://127.0.0.1:9091;
       '';
     };

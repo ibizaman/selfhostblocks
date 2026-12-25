@@ -39,7 +39,10 @@ let
 
       authEndpoint = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
-        description = "Optional auth endpoint for SSO.";
+        description = ''
+          Optional auth endpoint for SSO. For a remote hostname, configure
+          `services.nginx.resolver.addresses` so Nginx can refresh its address.
+        '';
         default = null;
         example = "https://authelia.example.com";
       };
@@ -161,6 +164,21 @@ in
 
     services.nginx.virtualHosts =
       let
+        authelia = config.shb.authelia;
+        authProxy =
+          endpoint:
+          if authelia.enable && endpoint == "https://${fqdn authelia}" then
+            ''
+              proxy_set_header Host $host;
+              proxy_pass http://127.0.0.1:9091/api/verify;
+            ''
+          else if config.services.nginx.resolver.addresses == [ ] then
+            "proxy_pass ${endpoint}/api/verify;"
+          else
+            ''
+              set $auth_endpoint ${endpoint};
+              proxy_pass $auth_endpoint/api/verify;
+            '';
         vhostCfg = c: {
           ${fqdn c} = {
             forceSSL = !(isNull c.ssl);
@@ -222,7 +240,7 @@ in
             # Virtual endpoint created by nginx to forward auth requests.
             locations."/authelia".extraConfig = lib.mkIf (c.authEndpoint != null) ''
               internal;
-              proxy_pass ${c.authEndpoint}/api/verify;
+              ${authProxy c.authEndpoint}
 
               proxy_set_header X-Forwarded-Host $host;
               proxy_set_header X-Original-URI $request_uri;
