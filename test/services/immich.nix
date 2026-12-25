@@ -1,4 +1,5 @@
 {
+  pkgs,
   shb,
   ...
 }:
@@ -362,6 +363,7 @@ in
     name = "immich_https";
 
     nodes.server = {
+      shb.immich.settings.trash.days = 17;
       imports = [
         basic
         shb.test.certs
@@ -377,7 +379,15 @@ in
         ];
       };
 
-    testScript = commonTestScript.access;
+    testScript = commonTestScript.access.override {
+      preLoginScript =
+        { ... }:
+        ''
+          with subtest("settings without SSO or SMTP reach Immich"):
+              config = json.loads(server.succeed("curl -fsS http://127.0.0.1:${toString port}/api/server/config"))
+              assert config["trashDays"] == 17
+        '';
+    };
   };
 
   backup = shb.test.runNixOSTest {
@@ -422,6 +432,16 @@ in
             server.succeed("chmod 0644 ${keyPath}")
             server.succeed("systemctl restart immich-bootstrap-backupKey.service")
             server.succeed("[ \"$(stat -c %a ${keyPath})\" = 600 ]")
+
+        with subtest("admin setup leaves maintenance mode running across restarts"):
+            server.succeed(r"""
+                printf 'x-api-key: %s\n' "$(cat ${keyPath})" |
+                  curl -fsS -H @- --json '{"action":"start"}' -o /dev/null http://127.0.0.1:${toString port}/api/admin/maintenance
+            """)
+            maintenance = "curl -fsS http://127.0.0.1:${toString port}/api/server/config | ${pkgs.jq}/bin/jq -e .maintenanceMode"
+            server.wait_until_succeeds(maintenance)
+            server.succeed("systemctl restart immich-server.service")
+            server.succeed(maintenance)
       '';
   };
 
