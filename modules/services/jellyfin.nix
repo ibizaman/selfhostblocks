@@ -334,9 +334,6 @@ in
         #ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
         #add_header Strict-Transport-Security "max-age=31536000" always;
         #ssl_trusted_certificate /etc/letsencrypt/live/DOMAIN_NAME/chain.pem;
-        # Why this is important: https://blog.cloudflare.com/ocsp-stapling-how-cloudflare-just-made-ssl-30/
-        ssl_stapling on;
-        ssl_stapling_verify on;
 
         # Security / XSS Mitigation Headers
         # NOTE: X-Frame-Options may cause issues with the webOS app
