@@ -193,7 +193,7 @@ in
                  proxy_http_version                  1.1;
 
                  proxy_pass                          http://$audiobookshelf:${builtins.toString cfg.webPort};
-                 proxy_redirect                      http:// https://;
+                 ${lib.optionalString (cfg.ssl != null) "proxy_redirect http:// https://;"}
                }
           '';
         };
