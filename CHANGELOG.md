@@ -18,6 +18,9 @@ Template:
 
 ## New Features
 
+- Monitoring's smartctl exporter and Prometheus scrape job can be disabled with the
+  `shb.monitoring.smartctl.enable` option, for hosts such as VMs where SMART monitoring is not
+  available.
 - Immich declarative API keys can be owned by another user than the initial admin with the
   `shb.immich.declarativeApiKeys.<name>.passwordFile` option.
 
