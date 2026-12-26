@@ -111,6 +111,12 @@ in
       default = [ ];
     };
 
+    smartctl = {
+      enable = lib.mkEnableOption "smartctl exporter" // {
+        default = true;
+      };
+    };
+
     scrutiny = {
       enable = lib.mkEnableOption "scrutiny service" // {
         default = true;
@@ -732,15 +738,6 @@ in
           ];
         }
         {
-          job_name = "smartctl";
-          static_configs = [
-            {
-              targets = [ "127.0.0.1:${toString config.services.prometheus.exporters.smartctl.port}" ];
-              labels = cfg.commonLabels;
-            }
-          ];
-        }
-        {
           job_name = "prometheus_internal";
           static_configs = [
             {
@@ -759,6 +756,15 @@ in
           ];
         }
       ]
+      ++ (lib.optional cfg.smartctl.enable {
+        job_name = "smartctl";
+        static_configs = [
+          {
+            targets = [ "127.0.0.1:${toString config.services.prometheus.exporters.smartctl.port}" ];
+            labels = cfg.commonLabels;
+          }
+        ];
+      })
       ++ (lib.lists.optional config.services.nginx.enable {
         job_name = "nginx";
         static_configs = [
@@ -842,7 +848,7 @@ in
         port = 9114;
         listenAddress = "127.0.0.1";
       };
-      services.prometheus.exporters.smartctl = {
+      services.prometheus.exporters.smartctl = lib.mkIf cfg.smartctl.enable {
         enable = true;
         port = 9115;
         listenAddress = "127.0.0.1";
