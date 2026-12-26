@@ -132,6 +132,20 @@ For example using the [Homepage](#services-homepage) service:
 
 There is also an integration for the scrutiny service, see next section.
 
+### SMART monitoring {#blocks-monitoring-usage-smart}
+
+The [smartctl exporter](https://github.com/prometheus-community/smartctl_exporter) and its
+Prometheus scrape job are enabled by default. On hosts without SMART-capable disks, such as VMs,
+the exporter fails to start. Set the
+[smartctl.enable](#blocks-monitoring-options-shb.monitoring.smartctl.enable) option to `false` to
+disable both the exporter and its scrape job:
+
+```nix
+{
+  shb.monitoring.smartctl.enable = false;
+}
+```
+
 ### Scrutiny {#blocks-monitoring-usage-scrutiny}
 
 Integration with the [Scrutiny](https://github.com/AnalogJ/scrutiny) service is enabled by default and setup automatically.
@@ -162,7 +176,7 @@ Self Host Blocks will create automatically the following resources:
   - alerts
 - For Prometheus, the following exporters and related scrapers:
   - node
-  - smartctl
+  - smartctl (unless [disabled](#blocks-monitoring-usage-smart))
   - nginx
 - For Loki, the following exporters and related scrapers:
   - systemd
