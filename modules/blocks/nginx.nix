@@ -161,6 +161,31 @@ in
 
     services.nginx.virtualHosts =
       let
+        authelia = config.shb.authelia;
+        # Nginx uses authEndpoint for two purposes:
+        # - Redirecting the browser to Authelia when the user needs to sign in.
+        # - Asking Authelia whether to allow each request to a protected app.
+        #
+        # The browser needs the public URL. Nginx, however, can talk to
+        # Authelia directly when both run on the same machine, avoiding DNS
+        # resolution and an unnecessary round trip through its own reverse proxy.
+        #
+        # In the documented local setup, authEndpoint matches the enabled
+        # Authelia portal's public URL exactly, so every check uses loopback.
+        # Even a local alias or an explicit port selects the fallback below.
+        #
+        # Keeping other endpoints unchanged is a stopgap to avoid silently
+        # switching authentication providers. We don't expect remote hostnames
+        # to pass Gixy's stale_dns_cache check after NixOS/nixpkgs#471466.
+        # https://github.com/MegaManSec/Gixy-Next/blob/6ae15a57439d8606ad985accb6d25ab320cd818f/gixy/plugins/stale_dns_cache.py#L215-L231
+        # Retire the fallback when SHB requires local Authelia or supports
+        # remote verification with DNS refresh and certificate validation.
+        verificationUpstream =
+          endpoint:
+          if authelia.enable && endpoint == "https://${fqdn authelia}" then
+            "http://shb-authelia"
+          else
+            endpoint;
         vhostCfg = c: {
           ${fqdn c} = {
             forceSSL = !(isNull c.ssl);
@@ -222,7 +247,7 @@ in
             # Virtual endpoint created by nginx to forward auth requests.
             locations."/authelia".extraConfig = lib.mkIf (c.authEndpoint != null) ''
               internal;
-              proxy_pass ${c.authEndpoint}/api/verify;
+              proxy_pass ${verificationUpstream c.authEndpoint}/api/verify;
 
               proxy_set_header X-Forwarded-Host $host;
               proxy_set_header X-Original-URI $request_uri;
