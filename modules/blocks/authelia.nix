@@ -609,12 +609,6 @@ in
         proxy_cache_bypass $http_upgrade;
 
         proxy_pass http://127.0.0.1:9091;
-        proxy_intercept_errors on;
-        if ($request_method !~ ^(POST)$){
-            error_page 401 = /error/401;
-            error_page 403 = /error/403;
-            error_page 404 = /error/404;
-        }
       '';
 
       locations."/api/verify".extraConfig = ''
