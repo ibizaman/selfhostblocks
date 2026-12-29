@@ -579,6 +579,8 @@ in
         ''
       );
 
+    services.nginx.upstreams.shb-authelia.servers."127.0.0.1:${toString proxyPort}" = { };
+
     services.nginx.virtualHosts.${fqdn} = {
       forceSSL = !(isNull cfg.ssl);
       sslCertificate = lib.mkIf (!(isNull cfg.ssl)) cfg.ssl.paths.cert;
@@ -605,7 +607,7 @@ in
         proxy_set_header Connection "upgrade";
         proxy_cache_bypass $http_upgrade;
 
-        proxy_pass http://127.0.0.1:${toString proxyPort};
+        proxy_pass http://shb-authelia;
       '';
 
       locations."/api/verify".extraConfig = ''
@@ -618,7 +620,7 @@ in
         add_header X-Permitted-Cross-Domain-Policies none;
 
         proxy_set_header Host $host;
-        proxy_pass http://127.0.0.1:${toString proxyPort};
+        proxy_pass http://shb-authelia;
       '';
     };
 
