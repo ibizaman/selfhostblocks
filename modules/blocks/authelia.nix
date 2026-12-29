@@ -18,7 +18,8 @@ let
 
   inherit (lib) hasPrefix;
 
-  listenPort = if cfg.debug then 9090 else 9091;
+  proxyPort = 9091;
+  autheliaPort = if cfg.debug then 9090 else proxyPort;
 in
 {
   imports = [
@@ -389,7 +390,7 @@ in
       type = shb.contracts.dashboard.mkRequester {
         externalUrl = "https://${cfg.subdomain}.${cfg.domain}";
         externalUrlText = "https://\${config.shb.authelia.subdomain}.\${config.shb.authelia.domain}";
-        internalUrl = "http://127.0.0.1:${toString listenPort}";
+        internalUrl = "http://127.0.0.1:${toString autheliaPort}";
       };
     };
   };
@@ -437,7 +438,7 @@ in
         X_AUTHELIA_CONFIG_FILTERS = "template";
       };
       settings = {
-        server.address = "tcp://127.0.0.1:${toString listenPort}";
+        server.address = "tcp://127.0.0.1:${toString autheliaPort}";
 
         # Inspired from https://github.com/lldap/lldap/blob/7d1f5abc137821c500de99c94f7579761fc949d8/example_configs/authelia_config.yml
         authentication_backend = {
@@ -604,7 +605,7 @@ in
         proxy_set_header Connection "upgrade";
         proxy_cache_bypass $http_upgrade;
 
-        proxy_pass http://127.0.0.1:9091;
+        proxy_pass http://127.0.0.1:${toString proxyPort};
       '';
 
       locations."/api/verify".extraConfig = ''
@@ -617,7 +618,7 @@ in
         add_header X-Permitted-Cross-Domain-Policies none;
 
         proxy_set_header Host $host;
-        proxy_pass http://127.0.0.1:9091;
+        proxy_pass http://127.0.0.1:${toString proxyPort};
       '';
     };
 
@@ -625,8 +626,8 @@ in
     # This will require a reverse proxy contract.
     # Actually, not sure a full reverse proxy contract is needed.
     shb.mitmdump.instances."authelia-${fqdn}" = lib.mkIf cfg.debug {
-      listenPort = 9091;
-      upstreamPort = 9090;
+      listenPort = proxyPort;
+      upstreamPort = autheliaPort;
       timeout = 30;
       after = [ "authelia-${fqdn}.service" ];
       enabledAddons = [ config.shb.mitmdump.addons.logger ];
