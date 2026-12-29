@@ -208,9 +208,8 @@ in
 
     skipOnboarding = mkOption {
       description = ''
-        This allows you to skip onboarding.
-
-        If set to true, you are required to fill out the shb.immich.admin options.
+        Skip server and personal onboarding when creating the initial administrator.
+        Requires `shb.immich.initialAdmin` and leaves existing users unchanged.
       '';
       type = bool;
       default = false;
@@ -1133,53 +1132,36 @@ in
                 pkgs.jq
               ];
               text = ''
-                echo "Creating or updating declarative admin user..."
-                isInitialized="$(curl 127.0.0.1:${toString cfg.port}/api/server/config | jq .isInitialized)"
-                if [ "$isInitialized" = "false" ]; then
-                    ${adminCredentials "email: $email, name: $name"} \
-                    | curl -X POST 127.0.0.1:${toString cfg.port}/api/auth/admin-sign-up \
-                         -H "Content-Type: application/json" \
-                         --data @-
-                    echo "Admin user created successfully."
-                else
-                    echo "Admin user exists already, nothing to do."
+                api="http://127.0.0.1:${toString cfg.port}/api"
+                serverConfig="$(curl "$api/server/config")"
+                isInitialized="$(jq .isInitialized <<< "$serverConfig")"
+                if [ "$isInitialized" != false ]; then
+                  echo "Admin user exists already, nothing to do."
+                  exit 0
                 fi
-              '';
-            };
 
-            skipOnboardingScript = pkgs.writeShellApplication {
-              name = "skipOnboardingScript";
-              runtimeInputs = [
-                pkgs.curl
-                pkgs.jq
-              ];
-              text = ''
-                echo "Skipping onboarding..."
-                isOnboarded="$(curl 127.0.0.1:${toString cfg.port}/api/server/config | jq .isOnboarded)"
-                if [ "$isOnboarded" = "false" ]; then
-                    accessToken="$(${adminCredentials "email: $email"} \
-                         | curl -X POST 127.0.0.1:${toString cfg.port}/api/auth/login \
-                         -H "Content-Type: application/json" \
-                         --data @- \
-                         | jq -r .accessToken)"
-                    curl -X PUT 127.0.0.1:${toString cfg.port}/api/users/me/onboarding \
-                         -H "Content-Type: application/json" \
-                         ${sessionTokenHeader} \
-                         --data "{\"isOnboarded\":true}"
-                    curl -X POST 127.0.0.1:${toString cfg.port}/api/system-metadata/admin-onboarding \
-                         -H "Content-Type: application/json" \
-                         ${sessionTokenHeader} \
-                         --data "{\"isOnboarded\":true}"
-                    echo "Onboarding skipped successfully."
-                else
-                    echo "Onboarding already skipped."
+                ${adminCredentials "email: $email, name: $name"} \
+                  | curl "$api/auth/admin-sign-up" --json @- --output /dev/null
+              ''
+              # Immich completes server onboarding from the config file. Each user has a separate flag.
+              # https://github.com/immich-app/immich/blob/276e3c4d6ad2090ae82fbd530a3cef6912ecae1a/server/src/services/server.service.ts#L33-L39
+              + lib.optionalString cfg.skipOnboarding ''
+                accessToken="$(${adminCredentials "email: $email"} \
+                  | curl "$api/auth/login" --json @- \
+                  | jq -r .accessToken)"
+                curl -X PUT "$api/users/me/onboarding" \
+                  ${sessionTokenHeader} \
+                  --json '{"isOnboarded":true}' --output /dev/null
+                if jq -e '.isOnboarded == false' <<< "$serverConfig" >/dev/null; then
+                  curl "$api/system-metadata/admin-onboarding" \
+                    ${sessionTokenHeader} \
+                    --json '{"isOnboarded":true}' --output /dev/null
                 fi
               '';
             };
           in
           [ (lib.getExe waitForReady) ]
-          ++ (lib.optionals (cfg.initialAdmin != null) [ (lib.getExe declarativeAdminScript) ])
-          ++ (lib.optionals (cfg.skipOnboarding) [ (lib.getExe skipOnboardingScript) ]);
+          ++ lib.optionals (cfg.initialAdmin != null) [ (lib.getExe declarativeAdminScript) ];
       };
 
       systemd.services.immich-machine-learning = mkIf cfg.machineLearning.enable {

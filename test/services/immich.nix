@@ -362,6 +362,7 @@ in
     name = "immich_https";
 
     nodes.server = {
+      services.immich.settings.trash.days = 17;
       imports = [
         basic
         shb.test.certs
