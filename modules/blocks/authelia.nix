@@ -626,7 +626,7 @@ in
         add_header X-Download-Options noopen;
         add_header X-Permitted-Cross-Domain-Policies none;
 
-        proxy_set_header Host $http_x_forwarded_host;
+        proxy_set_header Host $host;
         proxy_pass http://127.0.0.1:9091;
       '';
     };
