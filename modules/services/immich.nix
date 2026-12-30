@@ -1092,27 +1092,33 @@ in
               ];
               text = ''
                 api="http://127.0.0.1:${toString cfg.port}/api"
-                serverConfig="$(curl "$api/server/config")"
-                isInitialized="$(jq .isInitialized <<< "$serverConfig")"
-                if [ "$isInitialized" != false ]; then
+                serverConfig="$(curl --fail --silent --show-error "$api/server/config")"
+                # During a restore the maintenance worker omits isInitialized. Failing here restarts the worker.
+                # https://github.com/immich-app/immich/blob/3cda48cf1587ab1d7bece6a52418bc78b4f98789/server/src/maintenance/maintenance-worker.service.ts#L114-L119
+                if jq -e '.maintenanceMode == true' <<< "$serverConfig" >/dev/null; then
+                  exit 0
+                fi
+
+                isInitialized="$(jq -er '.isInitialized | booleans | tostring' <<< "$serverConfig")"
+                if [ "$isInitialized" = true ]; then
                   echo "Admin user exists already, nothing to do."
                   exit 0
                 fi
 
                 ${adminCredentials "email: $email, name: $name"} \
-                  | curl "$api/auth/admin-sign-up" --json @- --output /dev/null
+                  | curl --fail --silent --show-error "$api/auth/admin-sign-up" --json @- --output /dev/null
               ''
               # Immich completes server onboarding from the config file. Each user has a separate flag.
               # https://github.com/immich-app/immich/blob/276e3c4d6ad2090ae82fbd530a3cef6912ecae1a/server/src/services/server.service.ts#L33-L39
               + lib.optionalString cfg.skipOnboarding ''
                 accessToken="$(${adminCredentials "email: $email"} \
-                  | curl "$api/auth/login" --json @- \
-                  | jq -r .accessToken)"
-                curl -X PUT "$api/users/me/onboarding" \
+                  | curl --fail --silent --show-error "$api/auth/login" --json @- \
+                  | jq -er .accessToken)"
+                curl --fail --silent --show-error -X PUT "$api/users/me/onboarding" \
                   ${sessionTokenHeader} \
                   --json '{"isOnboarded":true}' --output /dev/null
                 if jq -e '.isOnboarded == false' <<< "$serverConfig" >/dev/null; then
-                  curl "$api/system-metadata/admin-onboarding" \
+                  curl --fail --silent --show-error "$api/system-metadata/admin-onboarding" \
                     ${sessionTokenHeader} \
                     --json '{"isOnboarded":true}' --output /dev/null
                 fi
