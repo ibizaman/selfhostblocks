@@ -112,6 +112,62 @@ to setup HTTPs with the [`shb.nginx.vhosts.*.ssl`](#blocks-nginx-options-shb.ngi
 }
 ```
 
+### OCSP Stapling {#blocks-nginx-usage-ocsp-stapling}
+
+OCSP stapling is not enabled by default. It is only useful for certificates issued by a
+certificate authority that still runs an OCSP responder:
+[Let's Encrypt retired its OCSP service](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life.html),
+so enabling stapling for a Let's Encrypt certificate does nothing, and OCSP Must-Staple must not
+be used with it.
+
+Nginx configuration is also checked for stapling without a resolver in scope
+(`ssl_stapling_without_resolver`). To enable stapling explicitly, configure a local DNS resolver
+for Nginx, enable stapling and response verification on the virtual host, and point
+`sslTrustedCertificate` to the root certificates used to verify the OCSP response.
+The virtual host settings below merge with an existing HTTPS virtual host: replace
+`mysubdomain.example.com` with its name, for example
+`"${config.shb.jellyfin.subdomain}.${config.shb.jellyfin.domain}"` for a Jellyfin service:
+
+```nix
+{
+  # Nginx uses the resolver to refresh OCSP responder addresses.
+  services.resolved.enable = true;
+  services.nginx.resolver = {
+    addresses = [ "127.0.0.53" ];
+    valid = "5m";
+  };
+
+  services.nginx.virtualHosts."mysubdomain.example.com" = {
+    # Root certificates used to verify the OCSP responder's signature.
+    sslTrustedCertificate = config.security.pki.caBundle;
+    extraConfig = ''
+      ssl_stapling on;
+      ssl_stapling_verify on;
+    '';
+  };
+}
+```
+
+If another local resolver is already used, such as `dnsmasq`, set `addresses` to its loopback
+address and do not enable `systemd-resolved`. Avoid public DNS resolvers: Gixy reports them as
+external nameservers (`resolver_external`).
+
+For a certificate signed by the SHB self-signed CA, point `sslTrustedCertificate` at that CA
+certificate instead, for example `config.shb.certs.cas.selfsigned.myca.paths.cert`. The SHB
+self-signed certificates do not contain an OCSP responder URL, so stapling has nothing to fetch
+for them.
+
+If the certificate authority supports it, OCSP Must-Staple can be requested with the NixOS ACME
+option:
+
+```nix
+{
+  security.acme.certs."example.com".ocspMustStaple = true;
+}
+```
+
+Let's Encrypt no longer supports OCSP Must-Staple.
+
 ### Virtual Host SHB Forward Authentication {#blocks-nginx-usage-shbforwardauth}
 
 For services provided by SelfHostBlocks that do not handle [OIDC integration][OIDC],
