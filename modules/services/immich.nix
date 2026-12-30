@@ -60,9 +60,8 @@ let
     && (def.value.immich-server.serviceConfig or { }) ? StateDirectoryMode
   ) options.systemd.services.definitionsWithLocations;
 
-  # Generate Immich configuration file only for SHB-managed settings
   shbManagedSettings =
-    lib.optionalAttrs (cfg.settings != { }) cfg.settings
+    cfg.settings
     // {
       server.externalDomain = "${protocol}://${cfg.subdomain}.${cfg.domain}";
       newVersionCheck.enabled = cfg.newVersionCheck;
@@ -73,9 +72,7 @@ let
         issuerUrl = "${ssoFqdnWithPort}";
         clientId = cfg.sso.clientID;
         roleClaim = roleClaim;
-        clientSecret = {
-          source = cfg.sso.sharedSecret.result.path;
-        };
+        clientSecret._secret = cfg.sso.sharedSecret.result.path;
         scope = builtins.concatStringsSep " " scopes;
         storageLabelClaim = cfg.sso.storageLabelClaim;
         #storageQuotaClaim = quotaClaim; # TODO (commented out, otherwise defaults to 0 bytes!)
@@ -98,28 +95,13 @@ let
             host = cfg.smtp.host;
             port = cfg.smtp.port;
             username = cfg.smtp.username;
-            password = {
-              source = cfg.smtp.password.result.path;
-            };
+            password._secret = cfg.smtp.password.result.path;
             ignoreTLS = cfg.smtp.ignoreTLS;
             secure = cfg.smtp.secure;
           };
         };
       };
     };
-
-  configFile = "/var/lib/immich/config.json";
-
-  # Use SHB's replaceSecrets function for loading secrets at runtime
-  configSetupScript = lib.optionalString (cfg.sso.enable || cfg.smtp != null) (
-    shb.replaceSecrets {
-      userConfig = shbManagedSettings;
-      resultPath = configFile;
-      generator = shb.replaceSecretsFormatAdapter (pkgs.formats.json { });
-      user = "immich";
-      permissions = "u=r,g=,o=";
-    }
-  );
 
   inherit (lib)
     mapAttrs'
@@ -932,6 +914,9 @@ in
         host = "127.0.0.1";
         port = cfg.port;
         mediaLocation = cfg.mediaLocation;
+        # On Immich 3 a config file disables configuration through the web UI.
+        # https://github.com/NixOS/nixpkgs/blob/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6/nixos/modules/services/web-apps/immich.nix#L199-L209
+        settings = mkIf (cfg.settings != { } || cfg.sso.enable || cfg.smtp != null) shbManagedSettings;
 
         # Hardware acceleration configuration
         accelerationDevices = cfg.accelerationDevices;
@@ -957,9 +942,6 @@ in
         }
         // lib.optionalAttrs (cfg.jwtSecretFile != null) {
           JWT_SECRET_FILE = cfg.jwtSecretFile.result.path;
-        }
-        // lib.optionalAttrs (cfg.settings != { } || cfg.sso.enable || cfg.smtp != null) {
-          IMMICH_CONFIG_FILE = configFile;
         };
       };
 
@@ -977,27 +959,6 @@ in
           group = "immich";
         };
       };
-
-      # Configuration setup service - generates config only for SHB-managed settings
-      systemd.services.immich-setup-config =
-        mkIf (cfg.enable && (cfg.settings != { } || cfg.sso.enable || cfg.smtp != null))
-          {
-            description = "Setup Immich configuration for SHB-managed settings";
-            wantedBy = [ "multi-user.target" ];
-            before = [ "immich-server.service" ];
-            after = [ "network.target" ];
-            serviceConfig = {
-              Type = "oneshot";
-              User = "immich";
-              Group = "immich";
-            };
-            script = ''
-              mkdir -p ${cfg.mediaLocation}
-
-              # Generate config file with only SHB-managed settings
-              ${configSetupScript}
-            '';
-          };
 
       # Match the tmpfiles rule above until nixpkgs does, see upstreamSetsStateDirectoryMode.
       systemd.services.immich-server.serviceConfig.StateDirectoryMode = "0700";
@@ -1077,17 +1038,15 @@ in
         after = [
           "postgresql.service"
           "redis-immich.service"
-        ]
-        ++ optionals (cfg.settings != { } || cfg.sso.enable || cfg.smtp != null) [
-          "immich-setup-config.service"
         ];
         requires = [
           "postgresql.service"
           "redis-immich.service"
-        ]
-        ++ optionals (cfg.settings != { } || cfg.sso.enable || cfg.smtp != null) [
-          "immich-setup-config.service"
         ];
+
+        preStart = lib.mkBefore ''
+          mkdir -p -- ${lib.escapeShellArg cfg.mediaLocation}
+        '';
 
         serviceConfig.ExecStartPost =
           let

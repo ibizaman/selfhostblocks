@@ -362,7 +362,7 @@ in
     name = "immich_https";
 
     nodes.server = {
-      services.immich.settings.trash.days = 17;
+      shb.immich.settings.trash.days = 17;
       imports = [
         basic
         shb.test.certs
@@ -378,7 +378,15 @@ in
         ];
       };
 
-    testScript = commonTestScript.access;
+    testScript = commonTestScript.access.override {
+      preLoginScript =
+        { ... }:
+        ''
+          with subtest("settings without SSO or SMTP reach Immich"):
+              config = json.loads(server.succeed("curl -fsS http://127.0.0.1:${toString port}/api/server/config"))
+              assert config["trashDays"] == 17
+        '';
+    };
   };
 
   backup = shb.test.runNixOSTest {
