@@ -342,9 +342,7 @@ in
         For example, with a zfs dataset:
 
         ```
-        shb.zfs.datasets."authelia" = {
-          poolName = "root";
-        } // config.shb.authelia.mount;
+        shb.zfs.pools.root.datasets."authelia" = config.shb.authelia.mount;
         ```
       '';
       readOnly = true;
@@ -365,9 +363,7 @@ in
         For example, with a zfs dataset:
 
         ```
-        shb.zfs.datasets."redis-authelia" = {
-          poolName = "root";
-        } // config.shb.authelia.mountRedis;
+        shb.zfs.pools.root.datasets."redis-authelia" = config.shb.authelia.mountRedis;
         ```
       '';
       readOnly = true;

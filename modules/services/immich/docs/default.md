@@ -137,7 +137,7 @@ To save the data folder in an impermanence setup, add:
 
 ```nix
 {
-  shb.zfs.datasets."root/safe/immich" = {
+  shb.zfs.pools.root.datasets."safe/immich" = {
     path = config.shb.immich.mediaLocation;
     owner = "immich";
     group = "immich";
