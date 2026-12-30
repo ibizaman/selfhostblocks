@@ -136,9 +136,7 @@ in
         For example, with a zfs dataset:
 
         ```
-        shb.zfs.datasets."vaultwarden" = {
-          poolName = "root";
-        } // config.shb.vaultwarden.mount;
+        shb.zfs.pools.root.datasets."vaultwarden" = config.shb.vaultwarden.mount;
         ```
       '';
       readOnly = true;

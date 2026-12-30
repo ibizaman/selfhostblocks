@@ -91,7 +91,7 @@ shb.nginx.vhosts = [
 If you use ZFS, you can use SelfHostBlocks to create a dataset for you:
 
 ```nix
-shb.zfs.datasets."safe/awesome".path = config.services.awesome.dataDir;
+shb.zfs.pools.root.datasets."safe/awesome".path = config.services.awesome.dataDir;
 ```
 
 ## Debugging {#recipes-exposeService-debug}
@@ -135,7 +135,7 @@ To save the data folder in an impermanence setup, add:
 
 ```nix
 {
-  shb.zfs.datasets."safe/awesome".path = config.services.awesome.dataDir;
+  shb.zfs.pools.root.datasets."safe/awesome".path = config.services.awesome.dataDir;
 }
 ```
 

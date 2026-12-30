@@ -365,9 +365,7 @@ in
         For example, with a zfs dataset:
 
         ```
-        shb.zfs.datasets."forgejo" = {
-          poolName = "root";
-        } // config.shb.forgejo.mount;
+        shb.zfs.pools.root.datasets."forgejo" = config.shb.forgejo.mount;
         ```
       '';
       readOnly = true;

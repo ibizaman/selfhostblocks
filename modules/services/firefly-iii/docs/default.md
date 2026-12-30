@@ -118,7 +118,7 @@ To save the data folder in an impermanence setup, add:
 
 ```nix
 {
-  shb.zfs.datasets."safe/firefly-iii".path = config.shb.firefly-iii.impermanence;
+  shb.zfs.pools.root.datasets."safe/firefly-iii".path = config.shb.firefly-iii.impermanence;
 }
 ```
 

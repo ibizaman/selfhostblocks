@@ -160,7 +160,7 @@ To save the data folder in an impermanence setup, add:
 
 ```nix
 {
-  shb.zfs.datasets."safe/jellyfin".path = config.shb.jellyfin.impermanence;
+  shb.zfs.pools.root.datasets."safe/jellyfin".path = config.shb.jellyfin.impermanence;
 }
 ```
 
