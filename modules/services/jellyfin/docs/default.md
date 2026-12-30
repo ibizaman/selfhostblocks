@@ -129,6 +129,11 @@ For Let's Encrypt certificates with the [`shb.ssl` block](#block-ssl-usage), add
 }
 ```
 
+OCSP stapling is not enabled by default. Let's Encrypt certificates no longer have an OCSP
+responder, so stapling has no effect for them. See the
+[OCSP stapling](#blocks-nginx-usage-ocsp-stapling) section for how to enable it explicitly for a
+certificate from an authority that still supports OCSP.
+
 ### Backup {#services-jellyfin-usage-backup}
 
 Backing up Jellyfin using the [Restic block](#blocks-restic) is done like so:

@@ -36,6 +36,8 @@ Template:
 ## Other Changes
 
 - Test framework can now check for leaked secrets with the `test.secrets` option.
+- Document how to setup OCSP stapling explicitly for Nginx virtual hosts with a local resolver,
+  trusted certificates and optional OCSP Must-Staple.
 
 # v0.12.1
 
