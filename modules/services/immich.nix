@@ -60,9 +60,8 @@ let
     && (def.value.immich-server.serviceConfig or { }) ? StateDirectoryMode
   ) options.systemd.services.definitionsWithLocations;
 
-  # Generate Immich configuration file only for SHB-managed settings
   shbManagedSettings =
-    lib.optionalAttrs (cfg.settings != { }) cfg.settings
+    cfg.settings
     // {
       server.externalDomain = "${protocol}://${cfg.subdomain}.${cfg.domain}";
       newVersionCheck.enabled = cfg.newVersionCheck;
@@ -73,9 +72,7 @@ let
         issuerUrl = "${ssoFqdnWithPort}";
         clientId = cfg.sso.clientID;
         roleClaim = roleClaim;
-        clientSecret = {
-          source = cfg.sso.sharedSecret.result.path;
-        };
+        clientSecret._secret = cfg.sso.sharedSecret.result.path;
         scope = builtins.concatStringsSep " " scopes;
         storageLabelClaim = cfg.sso.storageLabelClaim;
         #storageQuotaClaim = quotaClaim; # TODO (commented out, otherwise defaults to 0 bytes!)
@@ -98,28 +95,13 @@ let
             host = cfg.smtp.host;
             port = cfg.smtp.port;
             username = cfg.smtp.username;
-            password = {
-              source = cfg.smtp.password.result.path;
-            };
+            password._secret = cfg.smtp.password.result.path;
             ignoreTLS = cfg.smtp.ignoreTLS;
             secure = cfg.smtp.secure;
           };
         };
       };
     };
-
-  configFile = "/var/lib/immich/config.json";
-
-  # Use SHB's replaceSecrets function for loading secrets at runtime
-  configSetupScript = lib.optionalString (cfg.sso.enable || cfg.smtp != null) (
-    shb.replaceSecrets {
-      userConfig = shbManagedSettings;
-      resultPath = configFile;
-      generator = shb.replaceSecretsFormatAdapter (pkgs.formats.json { });
-      user = "immich";
-      permissions = "u=r,g=,o=";
-    }
-  );
 
   inherit (lib)
     mapAttrs'
@@ -208,9 +190,8 @@ in
 
     skipOnboarding = mkOption {
       description = ''
-        This allows you to skip onboarding.
-
-        If set to true, you are required to fill out the shb.immich.admin options.
+        Skip server and personal onboarding when creating the initial administrator.
+        Requires `shb.immich.initialAdmin` and leaves existing users unchanged.
       '';
       type = bool;
       default = false;
@@ -933,6 +914,9 @@ in
         host = "127.0.0.1";
         port = cfg.port;
         mediaLocation = cfg.mediaLocation;
+        # On Immich 3 a config file disables configuration through the web UI.
+        # https://github.com/NixOS/nixpkgs/blob/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6/nixos/modules/services/web-apps/immich.nix#L199-L209
+        settings = mkIf (cfg.settings != { } || cfg.sso.enable || cfg.smtp != null) shbManagedSettings;
 
         # Hardware acceleration configuration
         accelerationDevices = cfg.accelerationDevices;
@@ -958,9 +942,6 @@ in
         }
         // lib.optionalAttrs (cfg.jwtSecretFile != null) {
           JWT_SECRET_FILE = cfg.jwtSecretFile.result.path;
-        }
-        // lib.optionalAttrs (cfg.settings != { } || cfg.sso.enable || cfg.smtp != null) {
-          IMMICH_CONFIG_FILE = configFile;
         };
       };
 
@@ -978,27 +959,6 @@ in
           group = "immich";
         };
       };
-
-      # Configuration setup service - generates config only for SHB-managed settings
-      systemd.services.immich-setup-config =
-        mkIf (cfg.enable && (cfg.settings != { } || cfg.sso.enable || cfg.smtp != null))
-          {
-            description = "Setup Immich configuration for SHB-managed settings";
-            wantedBy = [ "multi-user.target" ];
-            before = [ "immich-server.service" ];
-            after = [ "network.target" ];
-            serviceConfig = {
-              Type = "oneshot";
-              User = "immich";
-              Group = "immich";
-            };
-            script = ''
-              mkdir -p ${cfg.mediaLocation}
-
-              # Generate config file with only SHB-managed settings
-              ${configSetupScript}
-            '';
-          };
 
       # Match the tmpfiles rule above until nixpkgs does, see upstreamSetsStateDirectoryMode.
       systemd.services.immich-server.serviceConfig.StateDirectoryMode = "0700";
@@ -1078,17 +1038,15 @@ in
         after = [
           "postgresql.service"
           "redis-immich.service"
-        ]
-        ++ optionals (cfg.settings != { } || cfg.sso.enable || cfg.smtp != null) [
-          "immich-setup-config.service"
         ];
         requires = [
           "postgresql.service"
           "redis-immich.service"
-        ]
-        ++ optionals (cfg.settings != { } || cfg.sso.enable || cfg.smtp != null) [
-          "immich-setup-config.service"
         ];
+
+        preStart = lib.mkBefore ''
+          mkdir -p -- ${lib.escapeShellArg cfg.mediaLocation}
+        '';
 
         serviceConfig.ExecStartPost =
           let
@@ -1133,53 +1091,42 @@ in
                 pkgs.jq
               ];
               text = ''
-                echo "Creating or updating declarative admin user..."
-                isInitialized="$(curl 127.0.0.1:${toString cfg.port}/api/server/config | jq .isInitialized)"
-                if [ "$isInitialized" = "false" ]; then
-                    ${adminCredentials "email: $email, name: $name"} \
-                    | curl -X POST 127.0.0.1:${toString cfg.port}/api/auth/admin-sign-up \
-                         -H "Content-Type: application/json" \
-                         --data @-
-                    echo "Admin user created successfully."
-                else
-                    echo "Admin user exists already, nothing to do."
+                api="http://127.0.0.1:${toString cfg.port}/api"
+                serverConfig="$(curl --fail --silent --show-error "$api/server/config")"
+                # During a restore the maintenance worker omits isInitialized. Failing here restarts the worker.
+                # https://github.com/immich-app/immich/blob/3cda48cf1587ab1d7bece6a52418bc78b4f98789/server/src/maintenance/maintenance-worker.service.ts#L114-L119
+                if jq -e '.maintenanceMode == true' <<< "$serverConfig" >/dev/null; then
+                  exit 0
                 fi
-              '';
-            };
 
-            skipOnboardingScript = pkgs.writeShellApplication {
-              name = "skipOnboardingScript";
-              runtimeInputs = [
-                pkgs.curl
-                pkgs.jq
-              ];
-              text = ''
-                echo "Skipping onboarding..."
-                isOnboarded="$(curl 127.0.0.1:${toString cfg.port}/api/server/config | jq .isOnboarded)"
-                if [ "$isOnboarded" = "false" ]; then
-                    accessToken="$(${adminCredentials "email: $email"} \
-                         | curl -X POST 127.0.0.1:${toString cfg.port}/api/auth/login \
-                         -H "Content-Type: application/json" \
-                         --data @- \
-                         | jq -r .accessToken)"
-                    curl -X PUT 127.0.0.1:${toString cfg.port}/api/users/me/onboarding \
-                         -H "Content-Type: application/json" \
-                         ${sessionTokenHeader} \
-                         --data "{\"isOnboarded\":true}"
-                    curl -X POST 127.0.0.1:${toString cfg.port}/api/system-metadata/admin-onboarding \
-                         -H "Content-Type: application/json" \
-                         ${sessionTokenHeader} \
-                         --data "{\"isOnboarded\":true}"
-                    echo "Onboarding skipped successfully."
-                else
-                    echo "Onboarding already skipped."
+                isInitialized="$(jq -er '.isInitialized | booleans | tostring' <<< "$serverConfig")"
+                if [ "$isInitialized" = true ]; then
+                  echo "Admin user exists already, nothing to do."
+                  exit 0
+                fi
+
+                ${adminCredentials "email: $email, name: $name"} \
+                  | curl --fail --silent --show-error "$api/auth/admin-sign-up" --json @- --output /dev/null
+              ''
+              # Immich completes server onboarding from the config file. Each user has a separate flag.
+              # https://github.com/immich-app/immich/blob/276e3c4d6ad2090ae82fbd530a3cef6912ecae1a/server/src/services/server.service.ts#L33-L39
+              + lib.optionalString cfg.skipOnboarding ''
+                accessToken="$(${adminCredentials "email: $email"} \
+                  | curl --fail --silent --show-error "$api/auth/login" --json @- \
+                  | jq -er .accessToken)"
+                curl --fail --silent --show-error -X PUT "$api/users/me/onboarding" \
+                  ${sessionTokenHeader} \
+                  --json '{"isOnboarded":true}' --output /dev/null
+                if jq -e '.isOnboarded == false' <<< "$serverConfig" >/dev/null; then
+                  curl --fail --silent --show-error "$api/system-metadata/admin-onboarding" \
+                    ${sessionTokenHeader} \
+                    --json '{"isOnboarded":true}' --output /dev/null
                 fi
               '';
             };
           in
           [ (lib.getExe waitForReady) ]
-          ++ (lib.optionals (cfg.initialAdmin != null) [ (lib.getExe declarativeAdminScript) ])
-          ++ (lib.optionals (cfg.skipOnboarding) [ (lib.getExe skipOnboardingScript) ]);
+          ++ lib.optionals (cfg.initialAdmin != null) [ (lib.getExe declarativeAdminScript) ];
       };
 
       systemd.services.immich-machine-learning = mkIf cfg.machineLearning.enable {
