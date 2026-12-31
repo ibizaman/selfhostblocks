@@ -58,10 +58,13 @@ $ nix build .#checks.${system}.vm_postgresql_peerAuth
 Any local user can read the arguments of every running program in `/proc/<pid>/cmdline`,
 so secrets must be passed through files, stdin or environment variables instead.
 
-Tests importing `shb.test.baseModule` can list secrets that must never appear as a program argument.
-Every program started on that node is then recorded with the audit framework
+All tests using `shb.test.runNixOSTest` check that no secret appears as a program argument.
+Every program started on each node is recorded with the audit framework
 and the test fails at the end if one of those secrets appeared in its arguments.
 Commands run by the test script itself are not recorded.
+Secrets declared with `shb.hardcodedsecret` are checked automatically.
+
+Additional secrets can be listed on a node:
 
 ```nix
 test.secrets = {

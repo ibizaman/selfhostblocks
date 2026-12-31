@@ -282,7 +282,120 @@ let
     in
     builtins.replaceStrings [ "\n" ] [ "\n${indent}" ] value;
 
-  hasSecrets = secrets: secrets != null && (secrets.values != [ ] || secrets.files != [ ]);
+  hasSecrets = secrets: secrets != null && (secrets.values != [ ] || secrets.files != [ ] || (secrets.paths or [ ]) != [ ]);
+
+  # Hardcoded secrets are test fixtures and must not appear in program arguments either.
+  # Very short fixtures are skipped: substring matching would trigger on ordinary arguments.
+  hardcodedSecrets =
+    node:
+    let
+      secrets = attrByPath [ "shb" "hardcodedsecret" ] null node;
+    in
+    if secrets == null then
+      { values = [ ]; files = [ ]; paths = [ ]; }
+    else
+      let
+        entries = mapAttrsToList (_: secret: secret) secrets;
+        hasContent = v: v != null && builtins.stringLength v >= 8;
+        fileSecrets = map (secret: secret.result.path) (
+          lib.filter (secret: secret.settings.content == null) entries
+        );
+      in
+      {
+        values = lib.filter hasContent (map (secret: secret.settings.content) entries);
+        files = fileSecrets;
+        paths = map (secret: secret.result.path) entries;
+      };
+
+  specialisationsOf =
+    node:
+    if node ? specialisation then
+      mapAttrsToList (_: spec: spec.configuration) node.specialisation
+    else
+      [ ];
+
+  nodeSecrets =
+    node:
+    let
+      explicit = attrByPath [ "test" "secrets" ] null node;
+      hardcoded = hardcodedSecrets node;
+      explicitValues = if explicit == null then [ ] else explicit.values;
+      explicitFiles = if explicit == null then [ ] else explicit.files;
+      specSecrets = map nodeSecrets (specialisationsOf node);
+    in
+    {
+      values = lib.unique (
+        explicitValues ++ hardcoded.values ++ lib.concatMap (s: s.values) specSecrets
+      );
+      files = lib.unique (
+        explicitFiles ++ hardcoded.files ++ lib.concatMap (s: s.files) specSecrets
+      );
+      paths = lib.unique (hardcoded.paths ++ lib.concatMap (s: s.paths) specSecrets);
+    };
+
+  testSecretsOption = mkOption {
+    description = ''
+      Secrets that must never be passed as a program argument
+      since any local user can read them in /proc/<pid>/cmdline.
+
+      Every program started on this node is recorded with the audit framework
+      and the test fails at the end if one of these secrets appeared in its arguments.
+      Commands run by the test script itself are not recorded.
+
+      Hardcoded secrets declared with `shb.hardcodedsecret` are added automatically.
+    '';
+    default = { };
+    type = submodule {
+      options = {
+        values = mkOption {
+          description = "Secret values.";
+          type = listOf str;
+          default = [ ];
+        };
+        files = mkOption {
+          description = "Files whose content is a secret, read at the end of the test.";
+          type = listOf str;
+          default = [ ];
+        };
+      };
+    };
+  };
+
+  hasAnySecrets =
+    config:
+    hasSecrets (attrByPath [ "test" "secrets" ] null config)
+    || (
+      let
+        secrets = attrByPath [ "shb" "hardcodedsecret" ] null config;
+      in
+      secrets != null && secrets != { }
+    )
+    || lib.any hasAnySecrets (
+      mapAttrsToList (_: spec: spec.configuration) (config.specialisation or { })
+    );
+
+  # Applied to every test node so tests not using `shb.test.baseModule` are
+  # checked as well, including nodes that only define secrets in a
+  # specialisation.
+  secretDefaults =
+    { config, lib, ... }:
+    {
+      options.test.secrets = testSecretsOption;
+
+      config = lib.mkIf (hasAnySecrets config) {
+        security.auditd.enable = true;
+        security.audit = {
+          # Only record programs not started by the test script, see below.
+          rules = [ "-a exit,always -F arch=b64 -S execve -F auid=unset" ];
+          backlogLimit = 8192;
+        };
+        # Commands run by the test script descend from the backdoor shell.
+        # Giving it a login uid excludes them from the audit rule above.
+        systemd.services.backdoor.script = lib.mkBefore ''
+          echo 0 > /proc/self/loginuid || echo "Could not set the login uid, test commands will be audited too." >&2
+        '';
+      };
+    };
 
   # Appended to every test, see the test.secrets option.
   secretsCheckScript =
@@ -291,21 +404,29 @@ let
       checks = mapAttrsToList (
         name: node:
         let
-          secrets = attrByPath [ "test" "secrets" ] null node;
+          secrets = nodeSecrets node;
         in
         optionalString (hasSecrets secrets) ''
           with subtest("no secret is passed as a program argument on ${name}"):
-              assert_no_secrets_in_argv(${name}, ${builtins.toJSON secrets.values}, ${builtins.toJSON secrets.files})
+              assert_no_secrets_in_argv(${name}, ${builtins.toJSON secrets.values}, ${builtins.toJSON secrets.files}, ${builtins.toJSON secrets.paths})
         ''
       ) nodes;
     in
     optionalString (concatStrings checks != "") (
       ''
-        def assert_no_secrets_in_argv(machine, values, files):
+        import re
+
+        def assert_no_secrets_in_argv(machine, values, files, paths):
             secrets = values + [machine.succeed(f"cat {f}").strip() for f in files]
             code, execs = machine.execute("${pkgs.audit}/bin/ausearch --input-logs --interpret --message EXECVE")
             if code != 0 or not execs.strip():
                 raise Exception(f"No program execution was recorded by the audit log, cannot check secrets:\n{execs}")
+            # Secret file names derive from their configuration attribute, which
+            # can match the fixture value in tests. Ignore the paths themselves.
+            for path in files + paths:
+                if path:
+                    execs = execs.replace(path, "<secret-file>")
+            execs = re.sub(r'/[^\s"]*hardcodedsecret_[^\s"]*', "<secret-file>", execs)
             for secret in secrets:
                 if secret and secret in execs:
                     lines = [l for l in execs.splitlines() if secret in l]
@@ -333,6 +454,14 @@ in
         interactive.sshBackdoor.enable = true;
       }
       // args
+      // {
+        defaults = {
+          imports = [
+            (args.defaults or { })
+            secretDefaults
+          ];
+        };
+      }
       // lib.optionalAttrs (args ? testScript) {
         testScript = withSecretsCheck args.testScript;
       }
@@ -374,31 +503,6 @@ in
           readOnly = true;
           default = "${config.test.proto}://${config.test.fqdn}";
         };
-        secrets = mkOption {
-          description = ''
-            Secrets that must never be passed as a program argument
-            since any local user can read them in /proc/<pid>/cmdline.
-
-            Every program started on this node is recorded with the audit framework
-            and the test fails at the end if one of these secrets appeared in its arguments.
-            Commands run by the test script itself are not recorded.
-          '';
-          default = { };
-          type = submodule {
-            options = {
-              values = mkOption {
-                description = "Secret values.";
-                type = listOf str;
-                default = [ ];
-              };
-              files = mkOption {
-                description = "Files whose content is a secret, read at the end of the test.";
-                type = listOf str;
-                default = [ ];
-              };
-            };
-          };
-        };
       };
       imports = [
         baseImports
@@ -406,19 +510,6 @@ in
         ../modules/blocks/nginx.nix
       ];
       config = lib.mkMerge [
-        (lib.mkIf (hasSecrets config.test.secrets) {
-          security.auditd.enable = true;
-          security.audit = {
-            # Only record programs not started by the test script, see below.
-            rules = [ "-a exit,always -F arch=b64 -S execve -F auid=unset" ];
-            backlogLimit = 8192;
-          };
-          # Commands run by the test script descend from the backdoor shell.
-          # Giving it a login uid excludes them from the audit rule above.
-          systemd.services.backdoor.script = lib.mkBefore ''
-            echo 0 > /proc/self/loginuid || echo "Could not set the login uid, test commands will be audited too." >&2
-          '';
-        })
         {
           # HTTP(s) server port.
           networking.firewall.allowedTCPPorts = [

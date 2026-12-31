@@ -1086,6 +1086,9 @@ in
 
     (lib.mkIf (cfg.enable && cfg.apps.ldap.enable) {
       systemd.services.nextcloud-setup.path = [ pkgs.jq ];
+      systemd.services.nextcloud-setup.serviceConfig.LoadCredential = [
+        "shb-ldap-agent-password:${cfg.apps.ldap.adminPassword.result.path}"
+      ];
       systemd.services.nextcloud-setup.script =
         let
           cfg' = cfg.apps.ldap;
@@ -1101,14 +1104,20 @@ in
           # The following CLI commands follow
           # https://github.com/lldap/lldap/blob/main/example_configs/nextcloud.md#nextcloud-config--the-cli-way
 
+          # Store the base64 encoded password directly. Passing it to
+          # ldap:set-config would expose it in argv, and config:import
+          # sets app values without re-encoding, matching what
+          # Configuration.php stores.
+          jq --null-input --rawfile password "$CREDENTIALS_DIRECTORY/shb-ldap-agent-password" '{
+            apps: { user_ldap: { "${cID}ldap_agent_password": ($password | sub("\\n+$"; "") | @base64) } }
+          }' | ${occ} config:import
+
           ${occ} ldap:set-config "${cID}" 'ldapHost' \
                     '${cfg'.host}'
           ${occ} ldap:set-config "${cID}" 'ldapPort' \
                     '${toString cfg'.port}'
           ${occ} ldap:set-config "${cID}" 'ldapAgentName' \
                     'uid=${cfg'.adminName},ou=people,${cfg'.dcdomain}'
-          ${occ} ldap:set-config "${cID}" 'ldapAgentPassword'  \
-                    "$(cat ${cfg'.adminPassword.result.path})"
           ${occ} ldap:set-config "${cID}" 'ldapBase' \
                     '${cfg'.dcdomain}'
           ${occ} ldap:set-config "${cID}" 'ldapBaseGroups' \
