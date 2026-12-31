@@ -141,9 +141,7 @@ in
         For example, with a zfs dataset:
 
         ```
-        shb.zfs.datasets."ldap" = {
-          poolName = "root";
-        } // config.shb.lldap.mount;
+        shb.zfs.pools.root.datasets."ldap" = config.shb.lldap.mount;
         ```
       '';
       readOnly = true;

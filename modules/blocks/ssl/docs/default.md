@@ -118,6 +118,10 @@ config.shb.certs.systemdService
 See also the [SSL certificate generator usage](#contract-ssl-usage) for a more detailed usage
 example.
 
+OCSP stapling is not configured by this block.
+See the [OCSP stapling](#blocks-nginx-usage-ocsp-stapling) section of the Nginx block for how to
+enable it explicitly.
+
 ## Monitoring {#blocks-ssl-monitoring}
 
 A dashboard for SSL certificates is provided.

@@ -36,12 +36,16 @@ Template:
   like private keys used to exceed the kernel argument size limit.
 - Forgejo, Nextcloud LDAP and LLDAP setup scripts no longer pass passwords, OIDC client secrets or
   bearer tokens as program arguments.
+- Grafana and Loki now receive their data directory from systemd. This solves a race condition where
+  mounting their data directory through ZFS would give the wrong ownership.
 
 ## Other Changes
 
 - Test framework can now check for leaked secrets with the `test.secrets` option.
 - All tests check program arguments for every secret declared with `shb.hardcodedsecret`,
   including those declared in specialisations.
+- Document how to setup OCSP stapling explicitly for Nginx virtual hosts with a local resolver,
+  trusted certificates and optional OCSP Must-Staple.
 
 # v0.12.1
 

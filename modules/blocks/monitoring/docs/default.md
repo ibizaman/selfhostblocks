@@ -300,11 +300,12 @@ Graphs:
 
 ## Impermanence {#blocks-monitoring-impermanence}
 
-To save the fluent-bit folder in an impermanence setup, add:
+To save the Loki and fluent-bit folders in an impermanence setup, add:
 
 ```nix
 {
-  shb.zfs.datasets."safe/monitoring-fluent-bit".path = config.shb.jellyfin.impermanence.fluent-bit;
+  shb.zfs.pools.root.datasets."safe/monitoring-loki".path = config.shb.monitoring.impermanence.loki;
+  shb.zfs.pools.root.datasets."safe/monitoring-fluent-bit".path = config.shb.monitoring.impermanence.fluent-bit;
 }
 ```
 

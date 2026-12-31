@@ -239,8 +239,8 @@ To save the data folder in an impermanence setup, add:
 
 ```nix
 {
-  shb.zfs.datasets."safe/mailserver/mail".path = config.shb.mailserver.impermanence.mail;
-  shb.zfs.datasets."safe/mailserver/dkim".path = config.shb.mailserver.impermanence.dkim;
+  shb.zfs.pools.root.datasets."safe/mailserver/mail".path = config.shb.mailserver.impermanence.mail;
+  shb.zfs.pools.root.datasets."safe/mailserver/dkim".path = config.shb.mailserver.impermanence.dkim;
 }
 ```
 
@@ -249,7 +249,7 @@ by the mail dataset. If you configure a separate `mailserver.indexDir` and want
 to persist it, also add:
 
 ```nix
-shb.zfs.datasets."safe/mailserver/index".path = config.shb.mailserver.impermanence.index;
+shb.zfs.pools.root.datasets."safe/mailserver/index".path = config.shb.mailserver.impermanence.index;
 ```
 
 ### Declarative LDAP {#services-mailserver-declarative-ldap}

@@ -16,6 +16,22 @@ let
   protocol = if cfg.ssl == null then "http" else "https";
   publicUrl = "${protocol}://${fqdn}";
 
+  # Unlike Prometheus, Scrutiny and fluent-bit, the Grafana and Loki modules do not let systemd
+  # manage their state directory. They give it to their user with users.users.<name>.createHome,
+  # which the activation script applies during boot, before anything but the root filesystem is
+  # mounted. A state directory living on its own mount, as the shb.monitoring.impermanence
+  # option suggests, is therefore mounted over that ownership and the service then fails to
+  # start on a fresh, root owned, mount. Have systemd take ownership at every start instead,
+  # like it already does for the other services of this block. This can go away once nixpkgs
+  # manages both directories with StateDirectory=.
+  stateDirectory =
+    path:
+    lib.optionalAttrs (lib.hasPrefix "/var/lib/" path) {
+      StateDirectory = lib.removePrefix "/var/lib/" path;
+      # Same mode users.users.<name>.homeMode gives when the directory is not a mount.
+      StateDirectoryMode = "0700";
+    };
+
   roleClaim = "grafana_groups";
   oauthScopes = [
     "openid"
@@ -492,6 +508,9 @@ in
     })
 
     (lib.mkIf cfg.enable {
+      systemd.services.grafana.serviceConfig = stateDirectory config.services.grafana.dataDir;
+      systemd.services.loki.serviceConfig = stateDirectory config.services.loki.dataDir;
+
       services.prometheus = {
         enable = true;
         listenAddress = lib.mkDefault "127.0.0.1";

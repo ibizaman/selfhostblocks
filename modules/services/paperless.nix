@@ -213,9 +213,7 @@ in
         For example, with a zfs dataset:
 
         ```
-        shb.zfs.datasets."paperless" = {
-          poolName = "root";
-        } // config.shb.paperless.mount;
+        shb.zfs.pools.root.datasets."paperless" = config.shb.paperless.mount;
         ```
       '';
       readOnly = true;

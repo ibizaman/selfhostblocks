@@ -123,8 +123,8 @@ When that's done, go back to the Vaultwarden server at
 Integration with the ZFS block allows to automatically create the relevant datasets.
 
 ```nix
-shb.zfs.datasets."vaultwarden" = config.shb.vaultwarden.mount;
-shb.zfs.datasets."postgresql".path = "/var/lib/postgresql";
+shb.zfs.pools.root.datasets."vaultwarden" = config.shb.vaultwarden.mount;
+shb.zfs.pools.root.datasets."postgresql".path = "/var/lib/postgresql";
 ```
 
 ### Backup {#services-vaultwarden-backup}

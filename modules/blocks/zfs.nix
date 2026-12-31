@@ -48,7 +48,7 @@ in
                 '';
                 default = { };
                 example = lib.literalExpression ''
-                  shb.zfs."safe/postgresql".path = "/var/lib/postgresql";
+                  shb.zfs.pools.root.datasets."safe/postgresql".path = "/var/lib/postgresql";
                 '';
                 type = lib.types.attrsOf (
                   lib.types.submodule (

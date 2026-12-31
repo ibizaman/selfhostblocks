@@ -22,7 +22,7 @@ We also assume the static web pages are owned and updated by the user named `me`
 We can create a ZFS dataset with:
 
 ```nix
-shb.zfs.datasets."safe/${name}".path = "/srv/${name}";
+shb.zfs.pools.root.datasets."safe/${name}".path = "/srv/${name}";
 ```
 
 ## SSL Certificate {#recipes-serveStaticPages-ssl}
