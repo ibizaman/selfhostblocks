@@ -2,6 +2,7 @@
 {
   sanoid = shb.test.contracts.datasetbackup {
     name = "sanoid";
+    restoreArgs = [ "--destroy-newer-snapshots" ];
     providerRoot = [
       "shb"
       "sanoid"
