@@ -282,7 +282,9 @@ let
     in
     builtins.replaceStrings [ "\n" ] [ "\n${indent}" ] value;
 
-  hasSecrets = secrets: secrets != null && (secrets.values != [ ] || secrets.files != [ ] || (secrets.paths or [ ]) != [ ]);
+  hasSecrets =
+    secrets:
+    secrets != null && (secrets.values != [ ] || secrets.files != [ ] || (secrets.paths or [ ]) != [ ]);
 
   # Hardcoded secrets are test fixtures and must not appear in program arguments either.
   # Very short fixtures are skipped: substring matching would trigger on ordinary arguments.
@@ -292,7 +294,11 @@ let
       secrets = attrByPath [ "shb" "hardcodedsecret" ] null node;
     in
     if secrets == null then
-      { values = [ ]; files = [ ]; paths = [ ]; }
+      {
+        values = [ ];
+        files = [ ];
+        paths = [ ];
+      }
     else
       let
         entries = mapAttrsToList (_: secret: secret) secrets;
@@ -324,12 +330,8 @@ let
       specSecrets = map nodeSecrets (specialisationsOf node);
     in
     {
-      values = lib.unique (
-        explicitValues ++ hardcoded.values ++ lib.concatMap (s: s.values) specSecrets
-      );
-      files = lib.unique (
-        explicitFiles ++ hardcoded.files ++ lib.concatMap (s: s.files) specSecrets
-      );
+      values = lib.unique (explicitValues ++ hardcoded.values ++ lib.concatMap (s: s.values) specSecrets);
+      files = lib.unique (explicitFiles ++ hardcoded.files ++ lib.concatMap (s: s.files) specSecrets);
       paths = lib.unique (hardcoded.paths ++ lib.concatMap (s: s.paths) specSecrets);
     };
 

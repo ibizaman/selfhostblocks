@@ -72,11 +72,11 @@ let
       let
         templatePath = resultPath + ".template";
 
-        # Check the files containing the secrets can be opened in this
+        # Check the files containing the secrets can be read in this
         # separate step. Reading them later could fail without failing
         # the whole script.
         checkPermissions = concatMapStringsSep "\n" (
-          pattern: ": < ${escapeShellArg (toString pattern.source)}"
+          pattern: "cat ${pattern.source} > /dev/null"
         ) replacements;
 
         generatedReplacements = map (
