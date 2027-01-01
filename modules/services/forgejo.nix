@@ -436,6 +436,14 @@ in
     (mkIf cfg.enable {
       services.forgejo = {
         enable = true;
+        # Add --password-file/--secret-file flags to the admin CLI so secrets
+        # are not passed through argv.
+        package = pkgs.forgejo-lts.overrideAttrs (old: {
+          # Applied in postPatch so the fixed-output go module vendor hash is unchanged.
+          postPatch = (old.postPatch or "") + ''
+            patch -p1 < ${../../patches/forgejo-cli-secret-file.patch}
+          '';
+        });
         repositoryRoot = mkIf (cfg.repositoryRoot != null) cfg.repositoryRoot;
         settings = {
           server = {
@@ -519,7 +527,7 @@ in
               --host                ${cfg.ldap.host} \
               --port                ${toString cfg.ldap.port} \
               --bind-dn             uid=${cfg.ldap.adminName},ou=people,${cfg.ldap.dcdomain} \
-              --bind-password       $(tr -d '\n' < ${cfg.ldap.adminPassword.result.path}) \
+              --bind-password-file  ${cfg.ldap.adminPassword.result.path} \
               --security-protocol   Unencrypted \
               --user-search-base    ou=people,${cfg.ldap.dcdomain} \
               --user-filter         '(&(|(memberof=cn=${cfg.ldap.userGroup},ou=groups,${cfg.ldap.dcdomain})(memberof=cn=${cfg.ldap.adminGroup},ou=groups,${cfg.ldap.dcdomain}))(|(uid=%[1]s)(mail=%[1]s)))' \
@@ -538,7 +546,7 @@ in
               --host                ${cfg.ldap.host} \
               --port                ${toString cfg.ldap.port} \
               --bind-dn             uid=${cfg.ldap.adminName},ou=people,${cfg.ldap.dcdomain} \
-              --bind-password       $(tr -d '\n' < ${cfg.ldap.adminPassword.result.path}) \
+              --bind-password-file  ${cfg.ldap.adminPassword.result.path} \
               --security-protocol   Unencrypted \
               --user-search-base    ou=people,${cfg.ldap.dcdomain} \
               --user-filter         '(&(|(memberof=cn=${cfg.ldap.userGroup},ou=groups,${cfg.ldap.dcdomain})(memberof=cn=${cfg.ldap.adminGroup},ou=groups,${cfg.ldap.dcdomain}))(|(uid=%[1]s)(mail=%[1]s)))' \
@@ -608,7 +616,7 @@ in
               --name     ${provider} \
               --provider openidConnect \
               --key      ${lib.escapeShellArg cfg.sso.clientID} \
-              --secret   $(tr -d '\n' < ${cfg.sso.sharedSecret.result.path}) \
+              --secret-file ${cfg.sso.sharedSecret.result.path} \
               --auto-discover-url ${cfg.sso.endpoint}/.well-known/openid-configuration
           else
             echo Did not find any sso configuration, creating one with name ${provider}.
@@ -616,7 +624,7 @@ in
               --name     ${provider} \
               --provider openidConnect \
               --key      ${lib.escapeShellArg cfg.sso.clientID} \
-              --secret   $(tr -d '\n' < ${cfg.sso.sharedSecret.result.path}) \
+              --secret-file ${cfg.sso.sharedSecret.result.path} \
               --auto-discover-url ${cfg.sso.endpoint}/.well-known/openid-configuration
           fi
         '';
@@ -651,9 +659,9 @@ in
       ''
       + concatMapStringsSep "\n" (u: ''
         if ! $admin list | ${getExe pkgs.gawk} 'NR > 1 { print $2 }' | grep -Fx -- ${lib.escapeShellArg u.name}; then
-          $admin create ${optionalString u.value.isAdmin "--admin"} --email "${u.value.email}" --must-change-password=false --username "${u.name}" --password "$(tr -d '\n' < ${u.value.password.result.path})"
+          $admin create ${optionalString u.value.isAdmin "--admin"} --email "${u.value.email}" --must-change-password=false --username "${u.name}" --password-file "${u.value.password.result.path}"
         else
-          $admin change-password --must-change-password=false --username "${u.name}" --password "$(tr -d '\n' < ${u.value.password.result.path})"
+          $admin change-password --must-change-password=false --username "${u.name}" --password-file "${u.value.password.result.path}"
         fi
       '') (mapAttrsToList nameValuePair cfg.users);
     })

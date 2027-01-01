@@ -372,40 +372,55 @@ in
     };
     users.groups.lldap = { };
 
-    services.lldap = {
-      enable = true;
+    services.lldap =
+      let
+        # Patched lldap-bootstrap passes the admin password, bearer token and
+        # user password through files and environment variables instead of argv.
+        lldapPackage = pkgs.lldap.overrideAttrs (old: {
+          # Apply in postPatch so the fixed-output cargo vendor hash stays valid.
+          postPatch = (old.postPatch or "") + ''
+            patch -p1 < ${../../patches/lldap-set-password-secret-env.patch}
+          '';
+        });
+      in
+      {
+        enable = true;
+        package = lldapPackage;
+        bootstrap-package = (pkgs.lldap-bootstrap.override { lldap = lldapPackage; }).overrideAttrs (old: {
+          patches = (old.patches or [ ]) ++ [ ../../patches/lldap-bootstrap-secret-argv.patch ];
+        });
 
-      inherit (cfg) enforceUsers enforceUserMemberships enforceGroups;
+        inherit (cfg) enforceUsers enforceUserMemberships enforceGroups;
 
-      environment = {
-        RUST_LOG = lib.mkIf cfg.debug "debug";
+        environment = {
+          RUST_LOG = lib.mkIf cfg.debug "debug";
+        };
+
+        settings = {
+          http_url = "https://${fqdn}";
+          http_host = "127.0.0.1";
+          http_port = if !cfg.debug then cfg.webUIListenPort else cfg.webUIListenPort + 1;
+
+          ldap_host = "127.0.0.1";
+          ldap_port = cfg.ldapPort; # Would be great to be able to inspect this but it requires tcpdump instead of mitmproxy.
+          ldap_base_dn = cfg.dcdomain;
+
+          ldap_user_pass_file = toString cfg.ldapUserPassword.result.path;
+          force_ldap_user_pass_reset = "always";
+          jwt_secret_file = toString cfg.jwtSecret.result.path;
+
+          verbose = cfg.debug;
+        };
+
+        inherit (cfg) ensureGroups ensureUserFields ensureGroupFields;
+        ensureUsers = lib.mapAttrs (
+          n: v:
+          (lib.removeAttrs v [ "password" ])
+          // {
+            "password_file" = toString v.password.result.path;
+          }
+        ) cfg.ensureUsers;
       };
-
-      settings = {
-        http_url = "https://${fqdn}";
-        http_host = "127.0.0.1";
-        http_port = if !cfg.debug then cfg.webUIListenPort else cfg.webUIListenPort + 1;
-
-        ldap_host = "127.0.0.1";
-        ldap_port = cfg.ldapPort; # Would be great to be able to inspect this but it requires tcpdump instead of mitmproxy.
-        ldap_base_dn = cfg.dcdomain;
-
-        ldap_user_pass_file = toString cfg.ldapUserPassword.result.path;
-        force_ldap_user_pass_reset = "always";
-        jwt_secret_file = toString cfg.jwtSecret.result.path;
-
-        verbose = cfg.debug;
-      };
-
-      inherit (cfg) ensureGroups ensureUserFields ensureGroupFields;
-      ensureUsers = lib.mapAttrs (
-        n: v:
-        (lib.removeAttrs v [ "password" ])
-        // {
-          "password_file" = toString v.password.result.path;
-        }
-      ) cfg.ensureUsers;
-    };
 
     shb.mitmdump.instances."lldap-web" = lib.mkIf cfg.debug {
       listenPort = config.shb.lldap.webUIListenPort;

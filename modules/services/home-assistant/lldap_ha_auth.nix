@@ -19,6 +19,11 @@ stdenvNoCC.mkDerivation {
     pkgs.makeWrapper
   ];
 
+  # Keep the password and bearer token out of argv.
+  patches = [
+    ../../../patches/lldap-ha-auth-secret-argv.patch
+  ];
+
   buildPhase = ''
     mkdir -p $out/bin
 

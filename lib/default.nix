@@ -72,16 +72,33 @@ let
       let
         templatePath = resultPath + ".template";
 
-        # We check that the files containing the secrets have the
-        # correct permissions for us to read them in this separate
-        # step. Otherwise, the $(cat ...) commands inside the sed
-        # replacements could fail but not fail individually but
-        # not fail the whole script.
+        # Check the files containing the secrets can be read in this
+        # separate step. Reading them later could fail without failing
+        # the whole script.
         checkPermissions = concatMapStringsSep "\n" (
           pattern: "cat ${pattern.source} > /dev/null"
         ) replacements;
 
-        generatedReplacements = map genReplacement replacements;
+        generatedReplacements = map (
+          pattern:
+          let
+            secretExpr = "$(cat ${toString pattern.source})";
+            t =
+              {
+                transform ? null,
+                ...
+              }:
+              if isNull transform then x: x else transform;
+            template = builtins.replaceStrings [ secretExpr ] [ "__SHB_SECRET_SOURCE__" ] (
+              (t pattern) secretExpr
+            );
+          in
+          {
+            name = secretName pattern.name;
+            inherit (pattern) source;
+            inherit template;
+          }
+        ) replacements;
 
         replaceScript = pkgs.writers.writePython3 "replace-secret" { } ''
           import argparse
@@ -93,19 +110,24 @@ let
               parser.add_argument("--file", required=True, type=pathlib.Path)
               parser.add_argument("--marker", required=True)
               parser.add_argument("--replacement", required=True)
+              parser.add_argument("--source", required=True, type=pathlib.Path)
               return parser.parse_args()
 
 
           args = parse_args()
+          # Match shell command substitution which strips trailing newlines.
+          secret = args.source.read_text().rstrip("\n")
+          replacement = args.replacement.replace("__SHB_SECRET_SOURCE__", secret)
           content = args.file.read_text()
-          args.file.write_text(content.replace(args.marker, args.replacement))
+          args.file.write_text(content.replace(args.marker, replacement))
         '';
 
         replaceCommands = concatMapStringsSep "\n" (pattern: ''
           ${replaceScript} \
             --file ${escapeShellArg resultPath} \
             --marker ${escapeShellArg pattern.name} \
-            --replacement "${pattern.value}"
+            --replacement ${escapeShellArg pattern.template} \
+            --source "${toString pattern.source}"
         '') generatedReplacements;
 
         replaceCmd =
